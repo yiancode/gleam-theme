@@ -1,0 +1,52 @@
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme-mode="off"]) body {
+        color-scheme: dark;
+    }
+}
+
+html.dark {
+    color-scheme: dark;
+    background: oklch(var(--doip-page));
+}
+
+/*
+ * Neutral B (暖石灰): quote card and social tiles only.
+ * Unlayered so these beat the component rules in main.css.
+ * Light mode reads the inline --doip-social-bg variable. Dark mode sets
+ * the background directly with a more specific selector.
+ */
+html.dark .doip-yiyan {
+    background: linear-gradient(165deg, #2a2825 0%, #232120 100%) !important;
+    border: 1px solid rgba(236, 228, 214, 0.09);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    color: #f0ebe3;
+}
+
+html.dark .doip-yiyan__day {
+    color: #f6f1e9;
+}
+
+html.dark .doip-yiyan__ym {
+    color: #b3aa9d;
+    opacity: 1;
+}
+
+html.dark .doip-yiyan__text {
+    color: #e9e3d9;
+}
+
+html.dark .doip-yiyan__refresh {
+    color: #b3aa9d;
+}
+
+html.dark .doip-social-tile {
+    background: #272523;
+    border: 1px solid rgba(236, 228, 214, 0.09);
+    color: #ddd6cb;
+}
+
+html.dark .doip-social-tile:hover {
+    background: #34312e;
+    border-color: rgba(236, 228, 214, 0.2);
+    color: #f6f1e9;
+}

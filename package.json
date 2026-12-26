@@ -1,0 +1,43 @@
+{
+    "name": "gleam-theme",
+    "version": "0.5.0-rc.3",
+    "private": true,
+    "type": "module",
+    "description": "Gleam (拾光) — a friend-circle timeline + blog WordPress theme.",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "build:icons": "node scripts/build-icons-css.mjs",
+        "preview": "vite preview",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint \"assets/src/**/*.{ts,js}\" && stylelint \"assets/src/**/*.css\"",
+        "lint:fix": "eslint --fix \"assets/src/**/*.{ts,js}\" && stylelint --fix \"assets/src/**/*.css\"",
+        "test:e2e": "node tests/e2e/visual.mjs",
+        "test:unit": "node --test tests/e2e/*.unit.mjs",
+        "release": "bash scripts/release.sh",
+        "test:release": "python3 scripts/verify-release.py"
+    },
+    "dependencies": {
+        "@alpinejs/focus": "3.15.11",
+        "@alpinejs/intersect": "3.15.11",
+        "@alpinejs/persist": "3.15.11",
+        "alpinejs": "3.15.11",
+        "html2canvas": "1.4.1"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.48.0",
+        "@types/alpinejs": "^3.13.10",
+        "@typescript-eslint/eslint-plugin": "^8.9.0",
+        "@typescript-eslint/parser": "^8.9.0",
+        "autoprefixer": "^10.4.20",
+        "eslint": "^9.13.0",
+        "postcss": "^8.4.47",
+        "stylelint": "^16.10.0",
+        "stylelint-config-standard": "^36.0.1",
+        "tailwindcss": "3.4.19",
+        "typescript": "^5.6.3",
+        "vite": "^7.3.0"
+    },
+    "packageManager": "pnpm@11.29.1",
+    "license": "GPL-2.0-or-later"
+}

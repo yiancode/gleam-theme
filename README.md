@@ -1,0 +1,45 @@
+# Gleam 拾光
+
+一个给独立创作者的 WordPress 主题。手机上随手发一条图文动态，回到书桌写成长文。两种内容都留在自己的网站里。
+
+**0.5.0-rc.3 · 候选版**　[安装与常见问题](docs/install.md) · [升级与恢复](docs/upgrade.md) · [隐私说明](docs/privacy.md) · [更新记录](CHANGELOG.md)
+
+![拾光首页](screenshot.png)
+
+[手机动态流](docs/mobile.png) · [手机夜间阅读](docs/mobile-dark.png) · [桌面文章列表](docs/desktop-dark.png)
+
+## 从这里开始
+
+1. 内测期间请使用邀请渠道提供的 `gleam-0.5.0-rc.3.zip`。公开后将通过 [Releases](https://github.com/yiancode/gleam-theme/releases) 分发。GitHub 自动生成的 Source code 和带 source 的包用于开发，缺少构建产物。
+2. 在 WordPress「外观 → 主题」上传 ZIP 并启用。主题最低声明为 WordPress 6.4、PHP 8.1，建议使用仍在维护的 PHP 版本。候选版请先在测试站体验。
+3. 打开「拾光设置」，填写站点资料，创建文章列表页。用拥有发布权限的账号登录前台，发出第一条动态。
+
+## 两种写作节奏
+
+- **记录生活**　前台直接发布图文动态，支持九宫格、话题、置顶、点赞、评论与消息。
+- **写一篇文章**　支持三种列表样式、分类与标签、文章封面和正文排版。
+- **设计自己的空间**　手机底部导航、桌面侧栏、明暗模式、封面、社交链接及可选外部服务。
+
+切换主题后，动态管理入口和独立链接可能暂时不可用。切换前请备份。显示偏好导出不含密钥和内容。Pix 老用户请先看[试迁移说明](docs/migration-pix.md)。
+
+## 开发与贡献
+
+查看[贡献指南](CONTRIBUTING.md)了解构建版本、浏览器检查和提交方式。权限、隐私或数据泄露问题请按[安全报告说明](SECURITY.md)私下反馈。
+
+推荐 PHP 8.3、Composer 2、Node 26、pnpm 11、Python 3.9+。安装包检查使用 Gitleaks 8。
+
+```sh
+composer install
+pnpm install --frozen-lockfile
+pnpm build
+bash scripts/release.sh
+python3 scripts/verify-release.py
+```
+
+构建产物位于 dist 和 release，脚本不会部署站点。开发调试需在本机 WordPress 打开 WP_DEBUG，并在主题根目录添加 .vite-dev 后运行 pnpm dev，结束后删除标记。构建源码请下载同一版本的 source ZIP。
+
+## 授权与致谢
+
+Copyright © 2026 yian. Gleam is free software under the GNU General Public License, version 2 or (at your option) any later version. See [LICENSE](LICENSE).
+
+感谢 Pix 作者 Fuzzz 带来的交互灵感。第三方组件保留各自授权，详见[资源与许可声明](THIRD_PARTY_NOTICES.md)。

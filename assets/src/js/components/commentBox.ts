@@ -1,0 +1,182 @@
+import { ajax } from '../lib/api';
+import { getAlpineRoot } from '../types';
+import { EMOJI_SET, insertAtCursor } from '../lib/emoji';
+
+interface SubmitResponse {
+  id: number;
+  approved: boolean;
+  html: string;
+  message: string;
+}
+
+interface ListResponse {
+  items: string[];
+  page: number;
+  hasMore: boolean;
+  total: number;
+}
+
+interface CommentPayload {
+  post_id: number;
+  content: string;
+  parent?: number;
+  author?: string;
+  email?: string;
+  url?: string;
+  robot_answer?: number | '';
+  robot_token?: string;
+}
+
+interface CommentBoxState {
+  postId: number;
+  loggedIn: boolean;
+  robotToken: string;
+  robotInput: number | '';
+  author: string;
+  email: string;
+  url: string;
+  content: string;
+  parent: number;
+  replyName: string;
+  submitting: boolean;
+  status: string;
+  emojiOpen: boolean;
+  readonly emojis: readonly string[];
+  page: number;
+  hasMore: boolean;
+  loadingMore: boolean;
+  root: HTMLElement | null;
+  init(): void;
+  insertEmoji(emoji: string): void;
+  clearReply(): void;
+  submit(): Promise<void>;
+  loadMore(): Promise<void>;
+}
+
+export function createCommentBox(): CommentBoxState {
+  return {
+    postId: 0,
+    loggedIn: false,
+    robotToken: '',
+    robotInput: '',
+    author: '',
+    email: '',
+    url: '',
+    content: '',
+    parent: 0,
+    replyName: '',
+    submitting: false,
+    status: '',
+    emojiOpen: false,
+    emojis: EMOJI_SET,
+    page: 1,
+    hasMore: false,
+    loadingMore: false,
+    root: null,
+
+    init(): void {
+      const root = getAlpineRoot(this);
+      this.root = root;
+      this.postId = Number(root.dataset.postId ?? '0');
+      this.loggedIn = root.dataset.loggedIn === '1';
+      this.robotToken = root.dataset.robotToken ?? '';
+      this.hasMore = root.dataset.hasMore === '1';
+      root.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const button = target.closest<HTMLElement>('[data-reply-to]');
+        if (!button) return;
+        this.parent = Number(button.dataset.replyTo ?? '0');
+        this.replyName = button.dataset.replyAuthor ?? '';
+        root.querySelector<HTMLTextAreaElement>('textarea')?.focus();
+      });
+    },
+
+    clearReply(): void {
+      this.parent = 0;
+      this.replyName = '';
+    },
+
+    insertEmoji(emoji: string): void {
+      const textarea =
+        this.root?.querySelector<HTMLTextAreaElement>('[x-ref="textarea"]') ??
+        this.root?.querySelector<HTMLTextAreaElement>('.doip-comment-form__textarea') ??
+        null;
+      this.content = insertAtCursor(textarea, this.content, emoji);
+      this.emojiOpen = false;
+    },
+
+    async submit(): Promise<void> {
+      if (this.submitting) return;
+      if (!this.content.trim()) {
+        this.status = '请输入内容';
+        return;
+      }
+      this.submitting = true;
+      this.status = '';
+      try {
+        const payload: CommentPayload = {
+          post_id: this.postId,
+          content: this.content,
+        };
+        if (this.parent > 0) {
+          payload.parent = this.parent;
+        }
+        if (!this.loggedIn) {
+          payload.author = this.author;
+          payload.email = this.email;
+          payload.url = this.url;
+          if (this.robotToken !== '') {
+            payload.robot_answer = this.robotInput;
+            payload.robot_token = this.robotToken;
+          }
+        }
+        const resp = await ajax<SubmitResponse>(
+          'doip_comment_submit',
+          payload as unknown as Record<string, unknown>,
+        );
+        this.status = resp.message;
+
+        if (resp.approved) {
+          const list = this.root?.querySelector<HTMLElement>('[data-comments-list]') ?? null;
+          if (list) {
+            const empty = list.querySelector('.doip-comments__empty');
+            if (empty) empty.remove();
+            // HTML rendered server-side through wp_kses_post; safe.
+            list.insertAdjacentHTML('afterbegin', resp.html);
+          }
+        }
+        this.content = '';
+        this.robotInput = '';
+        this.clearReply();
+      } catch (err) {
+        this.status = err instanceof Error ? err.message : '发表失败';
+      } finally {
+        this.submitting = false;
+      }
+    },
+
+    async loadMore(): Promise<void> {
+      if (this.loadingMore || !this.hasMore) return;
+      this.loadingMore = true;
+      try {
+        const nextPage = this.page + 1;
+        const resp = await ajax<ListResponse>('doip_comment_list', {
+          post_id: this.postId,
+          page: nextPage,
+        });
+        const list = this.root?.querySelector<HTMLElement>('[data-comments-list]') ?? null;
+        if (list && resp.items.length > 0) {
+          // Server-rendered through wp_kses_post; appended after existing ones.
+          list.insertAdjacentHTML('beforeend', resp.items.join(''));
+        }
+        this.page = nextPage;
+        this.hasMore = resp.hasMore;
+      } catch (err) {
+        this.status = err instanceof Error ? err.message : '加载失败';
+      } finally {
+        this.loadingMore = false;
+      }
+    },
+  };
+}

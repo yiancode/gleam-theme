@@ -1,0 +1,70 @@
+:root {
+    /* Page #ebf2ed, shell wash #eff2f0, cards #f6faf8 */
+    --doip-page: 95.45% 0.0099 155.09;
+    --doip-surface: 95.83% 0.0041 157.18;
+    --doip-card: 98.15% 0.005 165.01;
+    --doip-ink: 27.25% 0.0189 160.99;
+    --doip-muted: 52.4% 0.0257 163.79;
+    --doip-hairline: 27.25% 0.0189 160.99;
+    /* Primary #22bb6d, pressed #00bb5e sits next to accent-ink #0c7a45 */
+    --doip-accent: 69.89% 0.1662 154.39;
+    /* Nav tint #c6dbce, label #069d53 */
+    --doip-accent-soft: 87.21% 0.0286 158.61;
+    --doip-accent-ink: 61.06% 0.1564 152.85;
+
+    --doip-font-sans: "PingFang SC", "HarmonyOS Sans", "Noto Sans CJK SC",
+        "Source Han Sans SC", "Hiragino Sans GB", system-ui, sans-serif;
+    --doip-font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo,
+        monospace;
+
+    --doip-radius-shell: 8px;
+    --doip-radius-card: 8px;
+    --doip-radius-sm: 5px;
+    --doip-radius-xs: 3px;
+    --doip-radius-pill: 8px;
+    --doip-shadow-shell: 0 1px 2px rgb(15 43 27 / 0.05);
+    --doip-shadow-card: 0 1px 2px rgb(15 43 27 / 0.04);
+
+    --doip-duration-fast: 150ms;
+    --doip-duration-normal: 280ms;
+    --doip-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Logged-in wp-admin bar, otherwise flush with the viewport. */
+    --doip-sticky-top: var(--wp-admin--admin-bar--height, 0px);
+}
+
+html.dark {
+    /* #0a0c19 → #0d0f1e → #161829, active control #2b48ff */
+    --doip-page: 15.98% 0.0277 276.14;
+    --doip-surface: 17.49% 0.0312 276.89;
+    --doip-card: 21.59% 0.0335 278.06;
+    --doip-ink: 93.59% 0.0121 281.08;
+    --doip-muted: 70.89% 0.0356 274.36;
+    --doip-hairline: 93.59% 0.0121 281.08;
+    --doip-accent: 52.07% 0.2671 267.31;
+    --doip-accent-soft: 30.23% 0.0453 278.07;
+    --doip-accent-ink: 98% 0.005 270;
+    --doip-shadow-shell: 0 1px 2px rgb(0 0 0 / 0.45);
+    --doip-shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+[data-theme="purple"] {
+    --doip-accent: 62.62% 0.211 285.34;
+    --doip-accent-soft: 94.71% 0.0285 296.75;
+    --doip-accent-ink: 45.43% 0.1851 281.63;
+}
+
+[data-theme="slate"] {
+    --doip-accent: 40.29% 0.0276 248.51;
+    --doip-accent-soft: 95.67% 0.0052 247.88;
+    --doip-accent-ink: 30.26% 0.0244 243.84;
+}
+
+/* Dark mode keeps the purple accent even when a light preset is selected. */
+html.dark[data-theme="purple"],
+html.dark[data-theme="slate"],
+html.dark[data-theme="green"] {
+    --doip-accent: 52.07% 0.2671 267.31;
+    --doip-accent-soft: 30.23% 0.0453 278.07;
+    --doip-accent-ink: 98% 0.005 270;
+}

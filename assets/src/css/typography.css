@@ -1,0 +1,197 @@
+.doip-prose {
+    line-height: 1.75;
+    color: oklch(var(--doip-ink));
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+.doip-prose p {
+    margin: 0.75em 0;
+}
+
+.doip-prose p:first-child {
+    margin-top: 0;
+}
+
+.doip-prose p:last-child {
+    margin-bottom: 0;
+}
+
+.doip-prose a {
+    color: oklch(var(--doip-accent));
+    text-underline-offset: 0.15em;
+}
+
+.doip-prose h1,
+.doip-prose h2,
+.doip-prose h3,
+.doip-prose h4,
+.doip-prose h5,
+.doip-prose h6 {
+    color: oklch(var(--doip-ink));
+    line-height: 1.35;
+}
+
+.doip-prose h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin: 1.15em 0 0.5em;
+}
+
+.doip-prose h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 1.3em 0 0.5em;
+}
+
+.doip-prose h3 {
+    font-size: 1.18rem;
+    font-weight: 600;
+    margin: 1.2em 0 0.4em;
+}
+
+.doip-prose h4 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 1.1em 0 0.35em;
+}
+
+.doip-prose h5,
+.doip-prose h6 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 1em 0 0.3em;
+}
+
+.doip-prose h1:first-child,
+.doip-prose h2:first-child,
+.doip-prose h3:first-child,
+.doip-prose h4:first-child,
+.doip-prose h5:first-child,
+.doip-prose h6:first-child {
+    margin-top: 0;
+}
+
+.doip-prose ul,
+.doip-prose ol {
+    margin: 0.75em 0;
+    padding-left: 1.5em;
+}
+
+.doip-prose ul {
+    list-style: disc outside;
+}
+
+.doip-prose ol {
+    list-style: decimal outside;
+}
+
+.doip-prose li + li {
+    margin-top: 0.3em;
+}
+
+.doip-prose li > ul,
+.doip-prose li > ol {
+    margin: 0.3em 0;
+}
+
+.doip-prose hr {
+    height: 0;
+    border: 0;
+    border-top: 1px solid oklch(var(--doip-hairline) / 0.22);
+    margin: 1.5em 0;
+}
+
+.doip-prose blockquote {
+    margin: 1em 0;
+    padding: 0.15em 0 0.15em 0.9em;
+    border-left: 3px solid oklch(var(--doip-accent));
+    color: oklch(var(--doip-muted));
+}
+
+.doip-prose blockquote p {
+    margin: 0.4em 0;
+}
+
+.doip-prose table {
+    width: 100%;
+    max-width: 100%;
+    margin: 1em 0;
+    border-collapse: collapse;
+    font-size: 0.92em;
+}
+
+.doip-prose th,
+.doip-prose td {
+    border: 1px solid oklch(var(--doip-hairline) / 0.22);
+    padding: 0.45em 0.7em;
+    text-align: left;
+    vertical-align: top;
+}
+
+.doip-prose th {
+    font-weight: 600;
+    background: oklch(var(--doip-ink) / 0.05);
+}
+
+.doip-prose img {
+    border-radius: var(--doip-radius-card);
+    max-width: 100%;
+    height: auto;
+}
+
+.doip-prose figure {
+    margin: 1em 0;
+}
+
+.doip-prose figcaption {
+    margin-top: 0.4em;
+    font-size: 0.85em;
+    color: oklch(var(--doip-muted));
+}
+
+.doip-prose code {
+    background: oklch(var(--doip-accent-soft));
+    padding: 0.1em 0.35em;
+    border-radius: 0.3em;
+    font-family: var(--doip-font-mono);
+    font-size: 0.9em;
+}
+
+.doip-prose pre {
+    margin: 1.1em 0;
+    padding: 0.9rem 1rem;
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: var(--doip-radius-card);
+    background: oklch(93.4% 0.01 158);
+    color: oklch(var(--doip-ink));
+    border: 1px solid oklch(var(--doip-hairline) / 0.14);
+    font-family: var(--doip-font-mono);
+    font-size: 0.86em;
+    line-height: 1.6;
+    white-space: pre;
+    overflow-wrap: normal;
+}
+
+html.dark .doip-prose pre {
+    background: oklch(16.4% 0.025 278);
+    border-color: oklch(var(--doip-hairline) / 0.16);
+}
+
+/* Inline code paints a background on every line box. Inside pre that
+   splits one block into a chip per line, so the block owns the background. */
+.doip-prose pre code {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border-radius: 0;
+    font-size: inherit;
+    font-family: inherit;
+    color: inherit;
+    white-space: pre;
+    overflow-wrap: normal;
+    word-break: normal;
+}
