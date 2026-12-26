@@ -2,7 +2,11 @@
 
 一个给独立创作者的 WordPress 主题。手机上随手发一条图文动态，回到书桌写成长文。两种内容都留在自己的网站里。
 
-**0.5.0-rc.3 · 候选版**　[安装与常见问题](docs/install.md) · [升级与恢复](docs/upgrade.md) · [隐私说明](docs/privacy.md) · [更新记录](CHANGELOG.md)
+**[下载 WordPress 主题安装包（v0.5.0-rc.3）](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.3/gleam-0.5.0-rc.3.zip)**　·　[预发布说明](https://github.com/yiancode/gleam-theme/releases/tag/v0.5.0-rc.3)　·　[所有版本](https://github.com/yiancode/gleam-theme/releases)
+
+当前为公开测试版。建议先在测试站试装，已有站点请先[备份并确认可恢复](docs/upgrade.md)。
+
+[安装与常见问题](docs/install.md) · [升级与恢复](docs/upgrade.md) · [隐私说明](docs/privacy.md) · [更新记录](CHANGELOG.md)
 
 ![拾光首页](screenshot.png)
 
@@ -10,9 +14,13 @@
 
 ## 从这里开始
 
-1. 内测期间请使用邀请渠道提供的 `gleam-0.5.0-rc.3.zip`。公开后将通过 [Releases](https://github.com/yiancode/gleam-theme/releases) 分发。GitHub 自动生成的 Source code 和带 source 的包用于开发，缺少构建产物。
-2. 在 WordPress「外观 → 主题」上传 ZIP 并启用。主题最低声明为 WordPress 6.4、PHP 8.1，建议使用仍在维护的 PHP 版本。候选版请先在测试站体验。
-3. 打开「拾光设置」，填写站点资料，创建文章列表页。用拥有发布权限的账号登录前台，发出第一条动态。
+1. 下载 [gleam-0.5.0-rc.3.zip](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.3/gleam-0.5.0-rc.3.zip)，保留 ZIP 原样。请勿上传开发源码或 GitHub 自动生成的 Source code。
+2. 在 WordPress 的「外观 → 主题 → 添加新主题 → 上传主题」选择安装包并启用。最低环境为 WordPress 6.4、PHP 8.1，建议使用仍在维护的 PHP 版本。
+3. 在「拾光设置 → 常规」填写站点资料，创建或选择文章列表页。用有发布权限的账号登录前台，发出第一条公开动态。
+
+想参与测试，可以下载[试装资料包](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.3/gleam-0.5.0-rc.3-trial-kit.zip)，解压后按里面的指南体验。普通问题请[提交反馈](https://github.com/yiancode/gleam-theme/issues/new/choose)，涉及安全或隐私的问题请[私下报告](https://github.com/yiancode/gleam-theme/security/advisories/new)。
+
+本版的[完整源码](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.3/gleam-0.5.0-rc.3-source.zip)与[校验清单](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.3/SHA256SUMS)可单独下载。将安装包、源码包和校验清单放在同一目录，运行 `shasum -a 256 -c SHA256SUMS` 核对两个 ZIP。
 
 ## 两种写作节奏
 
