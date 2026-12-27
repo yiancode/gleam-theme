@@ -12,6 +12,27 @@ const browser = await chromium.launch({ channel: process.env.DOIP_CHANNEL || und
 try {
   const context = await browser.newContext({ viewport: {width: 390, height: 844}, serviceWorkers: 'block' });
   await context.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
+  // A cancelled optional chunk must leave real links usable, without a
+  // rejected promise. Isolate these failed requests from the normal flow.
+  const fallback = await context.newPage();
+  const fallbackErrors = [];
+  fallback.on('pageerror', error => fallbackErrors.push(error.message));
+  let blocked = 0;
+  await fallback.route(url => url.origin === base && /\/dist\/assets\/pjax-[\w-]+\.js$/.test(url.pathname), route => {
+    blocked++;
+    return route.abort();
+  });
+  await fallback.goto(base+'/article/', { waitUntil:'networkidle' });
+  assert.ok(blocked > 0, 'Expected to block the optional navigation chunk');
+  const articleLink = fallback.locator('.doip-post-card__title a').first();
+  const target = new URL(await articleLink.getAttribute('href'), base);
+  assert.equal(target.origin,base);
+  await Promise.all([fallback.waitForURL(target.href, { waitUntil:'networkidle' }), articleLink.click()]);
+  await expect(fallback.locator('.doip-single__title')).toBeVisible();
+  assert.deepEqual(fallbackErrors,[]);
+  await fallback.close();
+  console.log('PASS native links after interrupted navigation script load');
+
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   const errors = [];

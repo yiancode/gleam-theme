@@ -114,5 +114,10 @@ void bootSession();
 
 // On unless an admin turns `general.enable_pjax` off. The chunk stays lazy.
 if (getRuntime().enablePjax) {
-  void import('./lib/pjax').then((mod) => mod.initPjax());
+  // WebKit can cancel the chunk when leaving a page. Keep native links
+  // on load failure, without swallowing errors thrown by initPjax itself.
+  void import('./lib/pjax').then(
+    (mod) => mod.initPjax(),
+    () => undefined,
+  );
 }
