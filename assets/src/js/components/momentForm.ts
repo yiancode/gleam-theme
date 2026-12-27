@@ -48,6 +48,7 @@ interface WpMediaApi {
 
 interface MomentFormState {
   open: boolean;
+  mediaOpen: boolean;
   title: string;
   content: string;
   topic: string;
@@ -105,6 +106,7 @@ export function createMomentForm(): MomentFormState {
   const defaultTopic = topics.find((term) => term.slug === dataset.defaultTopic);
   return {
     open: false,
+    mediaOpen: false,
     title: '',
     content: '',
     topic: defaultTopic?.slug ?? '',
@@ -227,6 +229,8 @@ export function createMomentForm(): MomentFormState {
           this.format = 'image';
         }
       });
+      frame.on('close', () => { this.mediaOpen = false; });
+      this.mediaOpen = true;
       frame.open();
     },
 

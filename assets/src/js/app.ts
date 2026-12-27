@@ -20,6 +20,8 @@ import { createFriendStrip } from './components/friendStrip';
 import { createSearchModal } from './components/searchModal';
 import { createYiyan } from './components/yiyan';
 import { getRuntime } from './lib/api';
+import { bindComposerViewport } from './lib/composerViewport';
+import { bindGallery } from './lib/gallery';
 import { bindChromeDock } from './lib/dock';
 
 declare global {
@@ -107,6 +109,8 @@ document.addEventListener('doip:toast', (event: Event) => {
 });
 
 bindChromeDock();
+bindComposerViewport();
+bindGallery();
 
 window.Alpine = Alpine;
 Alpine.start();

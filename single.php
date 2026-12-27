@@ -52,7 +52,7 @@ while (have_posts()) {
                 </span>
                 <span>
                     <i class="ri-chat-3-line" aria-hidden="true"></i>
-                    <?php echo esc_html((string) $comments); ?>
+                    <span data-comment-total="<?php echo (int) $pid; ?>"><?php echo esc_html((string) $comments); ?></span>
                 </span>
             </div>
         </header>

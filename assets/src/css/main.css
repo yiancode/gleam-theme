@@ -2,6 +2,7 @@
 @import "./typography.css";
 @import "./dark.css";
 @import "./icons.css";
+@import "./mobile.css";
 
 @tailwind base;
 @tailwind components;

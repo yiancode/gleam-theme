@@ -12,7 +12,7 @@ declare(strict_types=1);
             x-transition.opacity
         >
             <div class="doip-modal__backdrop" @click="close"></div>
-            <div class="doip-modal__panel doip-inbox__panel" x-trap.inert.noscroll="open">
+            <div class="doip-modal__panel doip-inbox__panel" x-trap.inert.noscroll.noreturn="open">
                 <header class="doip-modal__head">
                     <h2>
                         <i class="ri-notification-3-line" aria-hidden="true"></i>
@@ -50,7 +50,7 @@ declare(strict_types=1);
                                         </p>
                                         <p class="doip-inbox__excerpt" x-text="item.excerpt"></p>
                                         <p class="doip-inbox__actions">
-                                            <a class="doip-inbox__link" :href="item.permalink">
+                                            <a class="doip-inbox__link" :href="item.permalink" @click="close">
                                                 <span x-text="item.postTitle"></span>
                                             </a>
                                             <button type="button" @click="startReply(item.id)"><?php esc_html_e('回复', 'doip'); ?></button>
@@ -79,7 +79,7 @@ declare(strict_types=1);
                                             <span class="doip-inbox__time" x-text="item.time"></span>
                                         </p>
                                         <p class="doip-inbox__excerpt" x-text="item.excerpt"></p>
-                                        <a class="doip-inbox__link" :href="item.permalink" x-text="item.postTitle"></a>
+                                        <a class="doip-inbox__link" :href="item.permalink" @click="close" x-text="item.postTitle"></a>
                                     </div>
                                 </li>
                             </template>

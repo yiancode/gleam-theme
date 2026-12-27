@@ -45,6 +45,19 @@ export function createMomentFeed(): MomentFeedState {
         }
       };
       document.addEventListener('doip:moment-created', created);
+      root.addEventListener?.('doip:restore-feed', event => {
+        const {topic, pages, pending} = (event as CustomEvent).detail;
+        pending.push((async () => {
+          const tab = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-topic]'))
+            .find(el => el.dataset.topic === topic);
+          if (topic && tab) await this.switchTopic(topic, tab);
+          while (this.listEl && this.page < pages && this.hasMore) {
+            const oldPage = this.page;
+            await this.loadMore();
+            if (oldPage === this.page) break;
+          }
+        })());
+      });
       const sentinel = root.querySelector<HTMLElement>('[data-feed-sentinel]');
       if (sentinel) {
         observer = new IntersectionObserver(
@@ -79,6 +92,11 @@ export function createMomentFeed(): MomentFeedState {
         if (this.listEl) {
           this.topic = slug;
           this.page = 1;
+          const stream = this.listEl.closest?.<HTMLElement>('.doip-stream');
+          if (stream) {
+            stream.dataset.feedTopic = slug;
+            stream.dataset.feedPages = '1';
+          }
           const siblings = button.parentElement?.querySelectorAll<HTMLButtonElement>('.doip-tab') ?? [];
           siblings.forEach((b) => b.setAttribute('aria-selected', String(b === button)));
           // HTML sourced server-side and escaped with wp_kses_post; safe to
@@ -111,6 +129,8 @@ export function createMomentFeed(): MomentFeedState {
           this.listEl.insertAdjacentHTML('beforeend', resp.items.join(''));
         }
         this.page = nextPage;
+        const stream = this.listEl?.closest<HTMLElement>('.doip-stream');
+        if (stream) stream.dataset.feedPages = String(nextPage);
         this.hasMore = resp.hasMore;
       } catch (err) {
         this.error = err instanceof Error ? err.message : '加载失败';

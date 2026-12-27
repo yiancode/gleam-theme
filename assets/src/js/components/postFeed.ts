@@ -3,6 +3,7 @@ import { getAlpineRoot } from '../types';
 // Progressive enhancement. Keep WordPress page links if scripts or requests fail.
 export function createPostFeed() {
   let list: HTMLElement | null = null;
+  let pages = 1;
   let pagination: HTMLElement | null = null;
   let observer: IntersectionObserver | undefined;
   const controller = new AbortController();
@@ -18,6 +19,16 @@ export function createPostFeed() {
       const button = root.querySelector('[data-post-more]');
       const link = pagination?.querySelector<HTMLAnchorElement>('a.next');
       if (!button || !pagination || !link) return;
+      root.addEventListener('doip:restore-feed', event => {
+        const {pages: target, pending} = (event as CustomEvent).detail;
+        pending.push((async () => {
+          while (pages < target && this.next && !controller.signal.aborted) {
+            const before = pages;
+            await this.more();
+            if (pages === before) break;
+          }
+        })());
+      }, {signal: controller.signal});
       this.next = link.href;
       pagination.style.display = 'none';
       if (root.dataset.pagination === 'infinite' && 'IntersectionObserver' in window) {
@@ -46,6 +57,8 @@ export function createPostFeed() {
         pagination.before(...Array.from(items.children));
         pagination.replaceChildren(...Array.from(pager?.children ?? []));
         this.next = next;
+        const root = list.closest<HTMLElement>('[data-pagination]');
+        if (root) root.dataset.feedPages = String(++pages);
         if (!next) observer?.disconnect();
       } catch {
         if (controller.signal.aborted) return;

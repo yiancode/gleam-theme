@@ -120,7 +120,7 @@ $liked = $userId > 0 && in_array($userId, $likedUsers, true);
                 aria-label="<?php esc_attr_e('评论', 'doip'); ?>"
             >
                 <i class="ri-chat-3-line" aria-hidden="true"></i>
-                <span><?php echo esc_html((string) $comments); ?></span>
+                <span data-comment-total="<?php echo (int) $postId; ?>"><?php echo esc_html((string) $comments); ?></span>
             </a>
             <span class="doip-moment__action doip-moment__action--muted">
                 <i class="ri-eye-line" aria-hidden="true"></i>

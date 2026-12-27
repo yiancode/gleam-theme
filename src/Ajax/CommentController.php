@@ -170,6 +170,7 @@ final class CommentController extends BaseController
         wp_send_json_success([
             'id'       => $commentId,
             'approved' => $approved,
+            'total'    => (int) get_comments_number($pid),
             'html'     => $html,
             'message'  => $approved
                 ? __('评论已发布', 'doip')

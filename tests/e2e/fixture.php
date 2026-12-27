@@ -76,6 +76,11 @@ $moment = gleam_fixture_post('moment', 'first-check', str_repeat('字', 245));
 wp_set_object_terms($moment, ['daily'], 'moment_topic');
 update_post_meta($moment, '_doip_pinned', '1');
 update_post_meta($moment, '_doip_location', '历史位置');
+update_post_meta($moment, '_doip_format', 'image');
+update_post_meta($moment, '_doip_gallery', [
+    ['src' => $upload['url'], 'alt' => '第一张'],
+    ['src' => $upload['url'] . '?second=1', 'alt' => '第二张'],
+]);
 $insert = static fn (int $parent, string $body, int $approved = 1) => wp_insert_comment([
     'comment_post_ID' => $article, 'comment_author' => '测试读者',
     'comment_author_email' => 'reader@example.invalid', 'comment_content' => $body,

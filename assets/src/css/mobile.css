@@ -1,0 +1,142 @@
+/* Bound the writing surface to the keyboard's visible area on mobile. */
+.doip-modal[data-visual-viewport] {
+    top: var(--composer-top);
+    bottom: auto;
+    height: var(--composer-height);
+    padding: min(12px, 2dvh) max(12px, env(safe-area-inset-right)) min(12px, 2dvh) max(12px, env(safe-area-inset-left));
+}
+
+[data-visual-viewport] .doip-create-modal {
+    max-height: 100%;
+    overscroll-behavior: contain;
+}
+
+[data-visual-viewport] .doip-create-modal > * {
+    flex-shrink: 0;
+}
+
+[data-visual-viewport="compact"].doip-modal {
+    padding-block: 0;
+}
+
+[data-visual-viewport="compact"] .doip-create__textarea {
+    min-height: 0;
+    height: clamp(36px, calc(var(--composer-height) - 8px), 110px);
+    padding-block: 4px;
+    line-height: 1.4;
+}
+
+@media (pointer: coarse) {
+    .doip-create-modal :is(input, textarea) {
+        font-size: 16px;
+    }
+}
+
+/* WP renders a white media panel outside the theme's dark containers. */
+html.dark .media-modal {
+    color-scheme: light;
+    color: #1d2327;
+}
+
+html.dark .media-modal :is(.media-modal-content, .media-frame, .media-frame-title h1, .media-frame-content,
+    .media-frame-router .media-menu-item, .media-toolbar label, .media-sidebar, .uploader-inline, .max-upload-size) {
+    color: #2c3338;
+}
+
+html.dark .media-modal :is(.media-modal-content, .media-frame-content, .media-frame-title,
+    .media-frame-router, .media-toolbar, .media-frame-toolbar) {
+    background-color: #fff;
+}
+
+html.dark .media-modal :is(input:not([type="button"], [type="submit"]), select, textarea) {
+    color: #1d2327;
+    background-color: #fff;
+    border-color: #787c82;
+}
+
+html.dark .media-modal :is(.media-menu-item:focus-visible, .button:focus-visible) {
+    outline: 2px solid #135e96;
+    outline-offset: -2px;
+}
+
+html.doip-gallery-open {
+    overflow: hidden;
+}
+
+dialog.doip-lightbox {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    border: none;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    background: #08090b;
+    color: white;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    user-select: none;
+}
+
+.doip-lightbox::backdrop { background: #08090b; }
+
+.doip-lightbox__stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    overflow: hidden;
+}
+
+.doip-lightbox__stage img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.doip-lightbox button, .doip-lightbox [role="status"] {
+    position: absolute;
+    color: #fff;
+    background: rgb(15 17 20 / 78%);
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 28px;
+    line-height: 1;
+    touch-action: manipulation;
+}
+
+.doip-lightbox [data-action="prev"], .doip-lightbox [data-action="next"] {
+    top: calc(50% - 22px);
+    font-size: 34px;
+}
+
+.doip-lightbox [data-action="prev"], .doip-lightbox [data-action="zoom"] {
+    left: max(12px, env(safe-area-inset-left));
+}
+
+.doip-lightbox [data-action="next"], .doip-lightbox [data-action="close"] {
+    right: max(12px, env(safe-area-inset-right));
+}
+
+.doip-lightbox [data-action="zoom"], .doip-lightbox [data-action="close"] {
+    top: max(12px, env(safe-area-inset-top));
+}
+
+.doip-lightbox [role="status"] {
+    left: 50%;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    padding: 0 16px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}

@@ -123,6 +123,31 @@ function syncCurrentLinks(incoming: Document): void {
   }
 }
 
+// Keep share previews in sync without replacing the persistent scripts or styles.
+const shareTags = 'meta[property^="og:"],meta[name^="twitter:"],meta[name="description"],link[rel="canonical"]';
+
+export function syncShareMetadata(incoming: Document): void {
+  document.head.querySelectorAll(shareTags).forEach(tag => tag.remove());
+  for (const tag of incoming.head.querySelectorAll(shareTags)) {
+    const copy = document.createElement(tag.localName);
+    const names = tag.localName === 'link' ? ['rel', 'href'] : ['property', 'name', 'content'];
+    for (const name of names) {
+      const value = tag.getAttribute(name);
+      if (value !== null) copy.setAttribute(name, value);
+    }
+    document.head.append(copy);
+  }
+}
+
+function readingPosition() {
+  const stream = document.querySelector<HTMLElement>('#doip-content .doip-stream');
+  return {
+    y: window.scrollY,
+    pages: Number(stream?.dataset.feedPages ?? 1),
+    topic: stream?.dataset.feedTopic ?? '',
+  };
+}
+
 function swapContent(nextContent: HTMLElement, title: string): void {
   const incoming = nextContent.ownerDocument;
   const current = document.getElementById(CONTENT_ID);
@@ -135,6 +160,7 @@ function swapContent(nextContent: HTMLElement, title: string): void {
     alpine.destroyTree(current);
   }
   current.replaceWith(nextContent);
+  syncShareMetadata(incoming);
   document.title = title;
   reExecuteScripts(nextContent);
   // Initialise only the freshly inserted subtree — never the whole body, or
@@ -149,7 +175,15 @@ function swapContent(nextContent: HTMLElement, title: string): void {
 export function initPjax(): PjaxController {
   const bar = ensureProgressBar();
   let inflight: AbortController | null = null;
-  history.replaceState({ doipPjax: true, url: location.href }, '', location.href);
+  let sequence = 0;
+  let current = 0;
+  const positions = new Map<number, ReturnType<typeof readingPosition>>();
+  const previousMode = history.scrollRestoration;
+  history.replaceState({ ...history.state, doipPjax: true, entry: current, url: location.href }, '', location.href);
+  function remember(): void {
+    positions.set(current, readingPosition());
+    if (positions.size > 100) positions.delete(positions.keys().next().value!);
+  }
 
   function restoreScrollAndFocus(url: string): void {
     const hash = new URL(url, location.href).hash;
@@ -168,7 +202,7 @@ export function initPjax(): PjaxController {
     }
   }
 
-  async function navigate(url: string, push: boolean): Promise<void> {
+  async function navigate(url: string, entry?: number): Promise<void> {
     if (inflight) inflight.abort();
     const controller = new AbortController();
     inflight = controller;
@@ -179,6 +213,7 @@ export function initPjax(): PjaxController {
         credentials: 'same-origin',
         signal: controller.signal,
       });
+      if (controller.signal.aborted) return;
       const destination = new URL(resp.url || url, location.href);
       destination.hash = new URL(url, location.href).hash;
       const finalUrl = destination.href;
@@ -187,20 +222,39 @@ export function initPjax(): PjaxController {
         return;
       }
       const html = await resp.text();
+      if (controller.signal.aborted) return;
       const { content, title } = parseDocument(html);
       if (!content) {
         window.location.href = url;
         return;
       }
-      if (push) history.pushState({ doipPjax: true, url: finalUrl }, '', finalUrl);
+      if (entry === undefined) {
+        remember();
+        current = ++sequence;
+        history.pushState({ doipPjax: true, entry: current, url: finalUrl }, '', finalUrl);
+      } else {
+        current = entry;
+      }
+      const saved = positions.get(current);
       swapContent(content, title);
-      restoreScrollAndFocus(finalUrl);
+      if (saved && (saved.pages > 1 || saved.topic)) {
+        const pending: Promise<void>[] = [];
+        content.querySelector('.doip-stream')?.dispatchEvent(
+          new CustomEvent('doip:restore-feed', { detail: { ...saved, pending } }),
+        );
+        await Promise.all(pending);
+      }
+      // Allow Alpine to unlock the inbox and finish its DOM updates first.
+      requestAnimationFrame(() => {
+        if (controller.signal.aborted || !content.isConnected) return;
+        if (saved) window.scrollTo({top: saved.y, left: 0, behavior: 'instant'});
+        else restoreScrollAndFocus(finalUrl);
+      });
     } catch (err) {
-      if ((err as DOMException)?.name === 'AbortError') return;
+      if (controller.signal.aborted || (err as DOMException)?.name === 'AbortError') return;
       window.location.href = url;
     } finally {
-      if (inflight === controller) inflight = null;
-      finishProgress(bar);
+      if (inflight === controller) finishProgress(bar);
     }
   }
 
@@ -210,15 +264,16 @@ export function initPjax(): PjaxController {
     if (!(anchor instanceof HTMLAnchorElement)) return;
     if (!shouldHandle(anchor, event)) return;
     event.preventDefault();
-    void navigate(anchor.href, true);
+    void navigate(anchor.href);
   };
   const onPopState = (event: PopStateEvent): void => {
-    const state = event.state as { doipPjax?: boolean } | null;
-    if (!state?.doipPjax) {
-      window.location.reload();
+    const state = event.state as { doipPjax?: boolean; entry?: number } | null;
+    if (!state?.doipPjax || typeof state.entry !== 'number') {
+      if (!location.hash || !document.getElementById(location.hash.slice(1))) window.location.reload();
       return;
     }
-    void navigate(location.href, false);
+    remember();
+    void navigate(location.href, state.entry);
   };
 
   document.addEventListener('click', onClick);
@@ -230,6 +285,7 @@ export function initPjax(): PjaxController {
       document.removeEventListener('click', onClick);
       window.removeEventListener('popstate', onPopState);
       if (inflight) inflight.abort();
+      if (previousMode) history.scrollRestoration = previousMode;
     },
   };
 }

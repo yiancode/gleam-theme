@@ -16,6 +16,7 @@ assets/avatar.svg
 assets/src/css/dark.css
 assets/src/css/icons.css
 assets/src/css/main.css
+assets/src/css/mobile.css
 assets/src/css/tokens.css
 assets/src/css/typography.css
 assets/src/js/admin.ts
@@ -35,8 +36,10 @@ assets/src/js/components/searchModal.ts
 assets/src/js/components/userMenu.ts
 assets/src/js/components/yiyan.ts
 assets/src/js/lib/api.ts
+assets/src/js/lib/composerViewport.ts
 assets/src/js/lib/dock.ts
 assets/src/js/lib/emoji.ts
+assets/src/js/lib/gallery.ts
 assets/src/js/lib/pjax.ts
 assets/src/js/stores/theme.ts
 assets/src/js/types.ts
@@ -193,6 +196,8 @@ tests/Unit/SettingsSanitizerTest.php
 tests/bootstrap.php
 tests/e2e/fixture.php
 tests/e2e/lighthouse.mjs
+tests/e2e/mobile.mjs
+tests/e2e/mobile.unit.mjs
 tests/e2e/publishing.mjs
 tests/e2e/rc4.unit.mjs
 tests/e2e/visual-checks.mjs

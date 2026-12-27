@@ -37,7 +37,7 @@ $canUpload = is_user_logged_in() && current_user_can('upload_files');
     data-admin-url="<?php echo esc_attr((string) admin_url()); ?>"
     data-logout-url="<?php echo esc_attr((string) wp_logout_url(home_url('/'))); ?>"
     x-data="momentForm"
-    @keydown.escape.window="closeForm"
+    @keydown.escape.window="!mediaOpen && closeForm()"
 >
     <template x-teleport="body">
         <div
@@ -47,7 +47,7 @@ $canUpload = is_user_logged_in() && current_user_can('upload_files');
             x-transition.opacity
         >
             <div class="doip-modal__backdrop" @click="closeForm"></div>
-            <div class="doip-modal__panel doip-create-modal" x-trap.inert.noscroll="open">
+            <div class="doip-modal__panel doip-create-modal" x-trap.inert.noscroll.noreturn="open && !mediaOpen">
                 <div class="doip-create__topbar">
                     <input
                         type="text"

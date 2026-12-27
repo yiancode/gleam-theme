@@ -5,6 +5,7 @@ import { EMOJI_SET, insertAtCursor } from '../lib/emoji';
 interface SubmitResponse {
   id: number;
   approved: boolean;
+  total?: number;
   html: string;
   message: string;
 }
@@ -161,7 +162,7 @@ export function createCommentBox(): CommentBoxState {
 
         if (resp.approved) {
           const list = this.root?.querySelector<HTMLElement>('[data-comments-list]') ?? null;
-          if (list) {
+          if (list && !list.querySelector('#comment-' + resp.id)) {
             const empty = list.querySelector('.doip-comments__empty');
             if (empty) empty.remove();
             // HTML rendered server-side through wp_kses_post; safe.
@@ -170,7 +171,11 @@ export function createCommentBox(): CommentBoxState {
             else list.insertAdjacentHTML('afterbegin', resp.html);
             const count = this.root?.querySelector<HTMLElement>('[data-comments-count]');
             if (count) {
-              count.dataset.commentsCount = String(Number(count.dataset.commentsCount) + 1);
+              const total = resp.total ?? (Number(count.dataset.commentsCount) + 1);
+              count.dataset.commentsCount = String(total);
+              document.querySelectorAll<HTMLElement>(`[data-comment-total="${this.postId}"]`).forEach(el => {
+                el.textContent = String(total);
+              });
               count.textContent = count.textContent?.replace(/\d+/, count.dataset.commentsCount) ?? '';
             }
           }
