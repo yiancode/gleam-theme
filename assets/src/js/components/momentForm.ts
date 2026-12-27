@@ -1,6 +1,7 @@
 import { ajax } from '../lib/api';
 
 interface GalleryItem {
+  uploadId?: number;
   id: number;
   src: string;
   thumb: string;
@@ -15,6 +16,7 @@ interface Topic {
 }
 
 interface PushResponse {
+  topic: string;
   id: number;
   html: string;
 }
@@ -55,6 +57,8 @@ interface MomentFormState {
   topics: Topic[];
   embedUrl: string;
   location: string;
+  showLocation: boolean;
+  readonly formatLabel: string;
   uploading: boolean;
   submitting: boolean;
   error: string;
@@ -98,17 +102,22 @@ export function createMomentForm(): MomentFormState {
     topics = [];
   }
 
+  const defaultTopic = topics.find((term) => term.slug === dataset.defaultTopic);
   return {
     open: false,
     title: '',
     content: '',
-    topic: '',
-    topicLabel: '',
+    topic: defaultTopic?.slug ?? '',
+    topicLabel: defaultTopic ? '#' + defaultTopic.name : '',
     format: 'text',
     gallery: [],
     topics,
     embedUrl: '',
     location: '',
+    showLocation: false,
+    get formatLabel(): string {
+      return { text: '纯文字', image: '图片 · ' + this.gallery.length + ' 张', audio: '音乐', video: '视频', card: '链接卡片' }[this.format];
+    },
     uploading: false,
     submitting: false,
     error: '',
@@ -140,13 +149,26 @@ export function createMomentForm(): MomentFormState {
     },
 
     setFormat(next: MomentFormat): void {
+      if (this.uploading || this.submitting || this.format === next) return;
+      if ((this.gallery.length || this.embedUrl.trim()) &&
+          !window.confirm('切换类型会移除已选择的图片或链接。保留正文并继续吗？')) return;
+      this.gallery = [];
+      this.embedUrl = '';
+      this.error = '';
       this.format = next;
     },
 
     async onFiles(event: Event): Promise<void> {
       const input = event.target as HTMLInputElement;
       const files = input.files ? Array.from(input.files) : [];
-      if (files.length === 0) return;
+      if (!files.length || this.uploading || this.submitting) return;
+      this.setFormat('image');
+      if (this.format !== 'image') { input.value = ''; return; }
+      if (files.length + this.gallery.length > this.maxGallery) {
+        this.error = '最多选择 ' + this.maxGallery + ' 张图片';
+        input.value = '';
+        return;
+      }
 
       this.error = '';
       this.uploading = true;
@@ -155,7 +177,7 @@ export function createMomentForm(): MomentFormState {
         const batch = files.slice(0, Math.max(0, remaining));
         for (const file of batch) {
           const item = await ajax<GalleryItem>('doip_upload_image', { file });
-          this.gallery.push(item);
+          this.gallery.push({ ...item, uploadId: item.id });
         }
         if (this.gallery.length > 0) {
           this.format = 'image';
@@ -170,6 +192,7 @@ export function createMomentForm(): MomentFormState {
 
     removeImage(index: number): void {
       this.gallery = this.gallery.filter((_, i) => i !== index);
+      if (!this.gallery.length && !this.uploading) this.format = 'text';
     },
 
     openMediaLibrary(): void {
@@ -184,9 +207,12 @@ export function createMomentForm(): MomentFormState {
         library: { type: 'image' },
       });
       frame.on('select', () => {
+        this.setFormat('image');
+        if (this.format !== 'image' || this.uploading || this.submitting) return;
         const items = frame.state().get('selection').toJSON();
         const remaining = this.maxGallery - this.gallery.length;
-        const batch = items.slice(0, Math.max(0, remaining));
+        if (items.length > remaining) { this.error = '最多选择 ' + this.maxGallery + ' 张图片'; return; }
+        const batch = items;
         for (const att of batch) {
           this.gallery.push({
             id: att.id,
@@ -215,8 +241,11 @@ export function createMomentForm(): MomentFormState {
         this.error = '没有有效的图片链接';
         return;
       }
+      this.setFormat('image');
+      if (this.format !== 'image' || this.uploading || this.submitting) return;
       const remaining = this.maxGallery - this.gallery.length;
-      for (const src of lines.slice(0, Math.max(0, remaining))) {
+      if (lines.length > remaining) { this.error = '最多选择 ' + this.maxGallery + ' 张图片'; return; }
+      for (const src of lines) {
         this.gallery.push({
           id: 0,
           src,
@@ -238,14 +267,23 @@ export function createMomentForm(): MomentFormState {
     },
 
     promptLocation(): void {
-      const next = window.prompt('输入位置', this.location);
+      const next = window.prompt('输入位置，勾选后才会公开显示', this.location);
       if (next === null) return;
       this.location = next.trim();
+      this.showLocation = false;
     },
 
     async submit(): Promise<void> {
-      if (this.submitting) return;
-      const length = [...this.content].length;
+      if (this.submitting || this.uploading) return;
+      if (this.format === 'image' && !this.gallery.length) {
+        this.error = '请选择图片，或改发文字';
+        return;
+      }
+      if (['audio', 'video', 'card'].includes(this.format) && !/^https?:\/\/[^\s/]+/i.test(this.embedUrl.trim())) {
+        this.error = '请填写有效的媒体链接';
+        return;
+      }
+      const length = [...this.content.trim()].length;
       if (length < this.minLength) {
         this.error = `至少写 ${this.minLength} 个字`;
         return;
@@ -258,22 +296,17 @@ export function createMomentForm(): MomentFormState {
       this.submitting = true;
       this.error = '';
       try {
-        let resolvedFormat: MomentFormat = this.format;
-        if (this.gallery.length > 0) {
-          resolvedFormat = 'image';
-        } else if (resolvedFormat === 'image') {
-          resolvedFormat = 'text';
-        }
-
         const payload: Record<string, unknown> = {
           title: this.title,
           content: this.content,
-          format: resolvedFormat,
+          format: this.format,
+          show_location: this.showLocation ? 1 : 0,
           topic: this.topic,
           location: this.location,
         };
         if (this.gallery.length > 0) {
           payload.gallery = this.gallery.map((item) => ({
+            uploadId: item.uploadId,
             src: item.src,
             thumb: item.thumb,
             alt: item.alt,
@@ -281,13 +314,14 @@ export function createMomentForm(): MomentFormState {
             h: item.h,
           }));
         }
-        if (this.embedUrl !== '' && (resolvedFormat === 'video' || resolvedFormat === 'audio' || resolvedFormat === 'card')) {
+        if (this.embedUrl !== '' && (this.format === 'video' || this.format === 'audio' || this.format === 'card')) {
           payload.embed = this.embedUrl;
         }
         const response = await ajax<PushResponse>('doip_moment_push', payload);
         document.dispatchEvent(
           new CustomEvent<PushResponse>('doip:moment-created', { detail: response }),
         );
+        document.dispatchEvent(new CustomEvent('doip:toast', { detail: '动态已公开发布' }));
         this.reset();
         this.closeForm();
       } catch (err) {
@@ -300,8 +334,9 @@ export function createMomentForm(): MomentFormState {
     reset(): void {
       this.title = '';
       this.content = '';
-      this.topic = '';
-      this.topicLabel = '';
+      this.topic = defaultTopic?.slug ?? '';
+      this.topicLabel = defaultTopic ? '#' + defaultTopic.name : '';
+      this.showLocation = false;
       this.format = 'text';
       this.gallery = [];
       this.embedUrl = '';

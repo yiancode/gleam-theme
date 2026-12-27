@@ -17,7 +17,7 @@ get_header();
     while (have_posts()) {
         the_post();
         $pid = (int) get_the_ID();
-        View::part('parts/moment-card', ['post_id' => $pid]);
+        View::part('parts/moment-card', ['post_id' => $pid, 'full_content' => true]);
 
         if (comments_open() || get_comments_number()) : ?>
             <section class="doip-card doip-comments">

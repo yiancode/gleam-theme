@@ -50,6 +50,14 @@ final class Options
         return $changed;
     }
 
+    /** @return list<int> */
+    public static function termIds(string $section): array
+    {
+        $raw = (string) self::get($section . '.cat_filter', '');
+        $ids = preg_split('/[\s,，]+/u', trim($raw)) ?: [];
+        return array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+    }
+
     public static function flush(): void
     {
         self::$cache = null;

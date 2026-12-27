@@ -97,25 +97,34 @@ function normalizePath(path: string): string {
   return trimmed === '' ? '/' : trimmed;
 }
 
-function syncCurrentLinks(): void {
-  const here = normalizePath(location.pathname);
-  document
-    .querySelectorAll<HTMLAnchorElement>('.doip-nav__item, .doip-mobile-nav__item, .doip-content-tab')
-    .forEach((anchor) => {
-      let path = '';
-      try {
-        path = normalizePath(new URL(anchor.href, location.href).pathname);
-      } catch {
-        return;
-      }
-      const on = path === here;
+export function routeKey(href: string): string {
+  const url = new URL(href, location.href);
+  const params = new URLSearchParams();
+  for (const key of ['page_id', 'post_type', 'p', 'name', 'cat', 'moment', 'moment_topic', 's']) {
+    const value = url.searchParams.get(key);
+    if (value) params.set(key, value);
+  }
+  return url.origin + normalizePath(url.pathname) + '?' + params.toString();
+}
+
+function syncCurrentLinks(incoming: Document): void {
+  const here = routeKey(location.href);
+  for (const selector of ['.doip-nav__item', '.doip-mobile-nav__item', '.doip-content-tab', '.doip-custom-menu li a']) {
+    const targets = new Set(Array.from(incoming.querySelectorAll<HTMLAnchorElement>('a[aria-current="page"]'))
+      .filter((a) => a.matches(selector)).map((a) => routeKey(a.href)));
+    document.querySelectorAll<HTMLAnchorElement>(selector).forEach((anchor) => {
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      const key = routeKey(anchor.href);
+      const on = targets.size ? targets.has(key) : key === here;
       anchor.classList.toggle('is-active', on);
       if (on) anchor.setAttribute('aria-current', 'page');
       else anchor.removeAttribute('aria-current');
     });
+  }
 }
 
 function swapContent(nextContent: HTMLElement, title: string): void {
+  const incoming = nextContent.ownerDocument;
   const current = document.getElementById(CONTENT_ID);
   if (!current) {
     window.location.reload();
@@ -133,7 +142,7 @@ function swapContent(nextContent: HTMLElement, title: string): void {
   if (alpine) {
     alpine.initTree(nextContent);
   }
-  syncCurrentLinks();
+  syncCurrentLinks(incoming);
   document.dispatchEvent(new CustomEvent('doip:pjax-loaded', { detail: { url: location.href } }));
 }
 
@@ -145,7 +154,7 @@ export function initPjax(): PjaxController {
   function restoreScrollAndFocus(url: string): void {
     const hash = new URL(url, location.href).hash;
     if (hash) {
-      const target = document.querySelector(hash);
+      const target = document.getElementById(hash.slice(1));
       if (target) {
         target.scrollIntoView();
         return;
@@ -170,7 +179,9 @@ export function initPjax(): PjaxController {
         credentials: 'same-origin',
         signal: controller.signal,
       });
-      const finalUrl = resp.url || url;
+      const destination = new URL(resp.url || url, location.href);
+      destination.hash = new URL(url, location.href).hash;
+      const finalUrl = destination.href;
       if (!resp.ok || new URL(finalUrl).origin !== location.origin) {
         window.location.href = url;
         return;

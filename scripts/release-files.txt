@@ -29,6 +29,7 @@ assets/src/js/components/momentCard.ts
 assets/src/js/components/momentFeed.ts
 assets/src/js/components/momentForm.ts
 assets/src/js/components/musicPlayer.ts
+assets/src/js/components/postFeed.ts
 assets/src/js/components/poster.ts
 assets/src/js/components/searchModal.ts
 assets/src/js/components/userMenu.ts
@@ -184,12 +185,16 @@ tests/Unit/PerfTest.php
 tests/Unit/PinWindowTest.php
 tests/Unit/PixSettingsMapTest.php
 tests/Unit/PresentationTest.php
+tests/Unit/PublishingRegressionTest.php
 tests/Unit/QiniuCdnTest.php
 tests/Unit/ReleaseSafetyTest.php
 tests/Unit/SeoMetaTitleTest.php
 tests/Unit/SettingsSanitizerTest.php
 tests/bootstrap.php
+tests/e2e/fixture.php
 tests/e2e/lighthouse.mjs
+tests/e2e/publishing.mjs
+tests/e2e/rc4.unit.mjs
 tests/e2e/visual-checks.mjs
 tests/e2e/visual.mjs
 tests/e2e/visual.unit.mjs

@@ -142,7 +142,6 @@ $report = [
     'views_migrated'    => 0,
     'likes_migrated'    => 0,
     'topics_remapped'   => 0,
-    'content_healed'    => 0,
     'posts_views'       => 0,
     'skipped_existing'  => 0,
 ];
@@ -221,26 +220,8 @@ foreach ($momentIds as $pid) {
         $report['views_migrated']++;
     }
 
-    // Permanently repair broken/bare image tags left in the moment body by
-    // Pix migration. healContent is also wired as a runtime `the_content`
-    // filter, but rewriting the stored value here means the fix survives in
-    // the database instead of being recomputed on every render.
-    $rawContent = get_post_field('post_content', $pid);
-    if (is_string($rawContent) && $rawContent !== '') {
-        $healed = \Doip\Theme\PostType\Moment::healContent($rawContent);
-        if ($healed !== $rawContent) {
-            if (! $dryRun) {
-                $saved = wp_update_post([
-                    'ID'           => $pid,
-                    'post_content' => wp_slash($healed),
-                ], true);
-                if (is_wp_error($saved)) {
-                    throw new RuntimeException("Cannot save post {$pid}");
-                }
-            }
-            $report['content_healed']++;
-        }
-    }
+    // Body text, including valid HTML and legacy fragments, belongs to the author.
+    // Only migrate structured fields. No automatic post_content writes.
 
     $likes = (int) get_post_meta($pid, 'like_count', true);
     if ($likes > 0 && $migrateKey($pid, 'like_count', '_doip_likes', $likes)) {

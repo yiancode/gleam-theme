@@ -29,6 +29,10 @@ const browser = await chromium.launch({ channel: process.env.DOIP_CHANNEL || und
 try {
   for (const vp of viewports) {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+    if (process.env.DOIP_OFFLINE === '1') {
+      const origin = new URL(BASE).origin;
+      await ctx.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    }
     const page = await ctx.newPage();
     const failures = [];
     page.on('pageerror', err => failures.push(err.message));

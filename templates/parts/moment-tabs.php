@@ -21,6 +21,7 @@ $allUrl = (isset($all_url) && is_string($all_url) && $all_url !== '') ? $all_url
 
 $terms = get_terms([
     'taxonomy'   => MomentTopic::SLUG,
+    'include'    => \Doip\Theme\Support\Options::termIds('moment'),
     'hide_empty' => false,
 ]);
 

@@ -38,6 +38,8 @@ final class CommentSection implements SectionInterface
             ['key' => 'smtp_pass', 'type' => 'password', 'label' => __('SMTP 密码', 'doip')],
             ['key' => 'smtp_from', 'type' => 'text', 'label' => __('发件人', 'doip')],
             ['key' => 'notify_reply', 'type' => 'checkbox', 'label' => __('评论回复邮件通知', 'doip'), 'default' => true],
+            ['key' => 'serverchan_enabled', 'type' => 'checkbox', 'label' => __('启用 Server 酱通知', 'doip'), 'default' => true, 'description' => __('配置 SendKey 后，发送已审核评论的昵称、文章标题、正文和链接。取消勾选即可暂停。', 'doip')],
+            ['key' => 'serverchan_clear', 'type' => 'checkbox', 'label' => __('保存时移除 Server 酱密钥并停用', 'doip'), 'default' => false],
             ['key' => 'serverchan_key', 'type' => 'password', 'label' => __('Server 酱 SendKey', 'doip')],
         ];
     }

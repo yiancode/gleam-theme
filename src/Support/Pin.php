@@ -129,11 +129,17 @@ final class Pin
             'no_found_rows'       => true,
         ];
         if ($topic !== '') {
-            $base['tax_query'] = [[
+            $base['tax_query'][] = [
                 'taxonomy' => 'moment_topic',
                 'field'    => 'slug',
                 'terms'    => [$topic],
-            ]];
+            ];
+        }
+        $allowed = Options::termIds('moment');
+        if ($allowed !== []) {
+            $base['tax_query'][] = [
+                'taxonomy' => 'moment_topic', 'terms' => $allowed, 'include_children' => false,
+            ];
         }
 
         return self::assemble($base, self::momentPinnedIds($base), $page, $perPage);
@@ -153,7 +159,13 @@ final class Pin
             'no_found_rows'       => true,
         ];
 
-        return self::assemble($base, self::stickyPostIds(), $page, $perPage);
+        $allowed = Options::termIds('post');
+        $sticky = self::stickyPostIds();
+        if ($allowed !== []) {
+            $base['category__in'] = $allowed;
+            $sticky = array_values(array_filter($sticky, static fn (int $id): bool => has_category($allowed, $id)));
+        }
+        return self::assemble($base, $sticky, $page, $perPage);
     }
 
     /**

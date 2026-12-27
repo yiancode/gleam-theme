@@ -24,6 +24,9 @@ final class ServerChan
         if ($comment->comment_approved !== '1') {
             return;
         }
+        if (! Options::get('comment.serverchan_enabled', true)) {
+            return;
+        }
         $key = trim((string) Options::get('comment.serverchan_key', ''));
         if ($key === '' || preg_match('/^[A-Za-z0-9]+$/', $key) !== 1) {
             return;

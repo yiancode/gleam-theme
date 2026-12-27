@@ -9,16 +9,17 @@ use Doip\Theme\Support\View;
 $listType = Options::get('post.list_type', 'card');
 $listType = in_array($listType, ['card', 'grid', 'normal'], true) ? $listType : 'card';
 
-$cats = get_categories(['hide_empty' => false, 'number' => 8]);
-$paged = max(1, (int) get_query_var('paged'));
+$categoryIds = Options::termIds('post');
+$cats = get_categories(['hide_empty' => false, 'include' => $categoryIds, 'number' => $categoryIds === [] ? 8 : 0]);
+$paged = max(1, (int) get_query_var('paged'), (int) get_query_var('page'), (int) get_query_var('gleam_page'));
 $currentCat = (string) get_query_var('category_name');
 ?>
-<section class="doip-stream">
+<section class="doip-stream" x-data="postFeed" data-pagination="<?php echo esc_attr((string) Options::get('post.pagination', 'loadmore')); ?>">
     <header class="doip-stream__tabs" role="tablist">
             <a
                 class="doip-tab"
                 aria-selected="<?php echo $currentCat === '' ? 'true' : 'false'; ?>"
-                href="<?php echo esc_url(get_post_type_archive_link('post') ?: home_url('/?post_type=post')); ?>"
+                href="<?php echo esc_url(\Doip\Theme\Support\ArticleArchive::url()); ?>"
             ><?php esc_html_e('全部', 'doip'); ?></a>
             <?php foreach ($cats as $cat) :
                 if (! $cat instanceof WP_Term) {
@@ -56,6 +57,8 @@ $pages = (int) ceil($result['total'] / $perPage);
 if ($pages > 1) {
     echo '<nav class="doip-pagination" aria-label="' . esc_attr__('分页', 'doip') . '">';
     echo paginate_links([
+        'base'      => str_replace('999999999', '%#%', add_query_arg('gleam_page', '999999999', remove_query_arg('gleam_page'))),
+        'format'    => '',
         'total'     => $pages,
         'current'   => $paged,
         'prev_text' => '<i class="ri-arrow-left-s-line" aria-hidden="true"></i>',
@@ -66,4 +69,6 @@ if ($pages > 1) {
 }
 ?>
     </div>
+    <button x-cloak x-show="next" type="button" class="doip-btn doip-btn--ghost" @click="more" :disabled="busy" data-post-more x-text="busy ? '加载中…' : '加载更多'"></button>
+    <p role="status" x-cloak x-show="error" x-text="error"></p>
 </section>

@@ -29,6 +29,9 @@ use Doip\Theme\Support\View;
 </div>
 
 <footer class="doip-footer">
+    <?php if (has_nav_menu('footer')) {
+        wp_nav_menu(['theme_location' => 'footer', 'container' => false, 'menu_class' => 'doip-custom-menu doip-custom-menu--footer', 'fallback_cb' => false, 'depth' => 1]);
+    } ?>
     <?php View::part('parts/friend-links'); ?>
     <div class="doip-footer__legal">
     <?php
@@ -55,11 +58,14 @@ if (is_string($footerHtml) && $footerHtml !== '') {
 </footer>
 
 <nav class="doip-mobile-nav" aria-label="<?php esc_attr_e('移动端导航', 'doip'); ?>">
-    <a class="doip-mobile-nav__item" href="<?php echo esc_url(home_url('/')); ?>" <?php echo (is_front_page() || is_home()) ? 'aria-current="page"' : ''; ?>>
+    <?php if (has_nav_menu('mobile')) : ?>
+        <?php wp_nav_menu(['theme_location' => 'mobile', 'container' => false, 'menu_class' => 'doip-custom-menu doip-custom-menu--mobile', 'fallback_cb' => false, 'depth' => 1]); ?>
+        <?php else : ?>
+        <a class="doip-mobile-nav__item" href="<?php echo esc_url(home_url('/')); ?>" <?php echo (is_front_page() || is_home()) && ! ArticleArchive::isCurrent() ? 'aria-current="page"' : ''; ?>>
         <i class="ri-home-line" aria-hidden="true"></i>
         <span><?php esc_html_e('首页', 'doip'); ?></span>
     </a>
-    <a class="doip-mobile-nav__item" href="<?php echo esc_url(get_post_type_archive_link('moment') ?: home_url('/?post_type=moment')); ?>" <?php echo (is_post_type_archive('moment') || is_singular('moment')) ? 'aria-current="page"' : ''; ?>>
+    <a class="doip-mobile-nav__item" href="<?php echo esc_url(get_post_type_archive_link('moment') ?: home_url('/?post_type=moment')); ?>" <?php echo (is_post_type_archive('moment') || is_singular('moment') || is_tax('moment_topic')) ? 'aria-current="page"' : ''; ?>>
         <i class="ri-chat-3-line" aria-hidden="true"></i>
         <span><?php esc_html_e('动态', 'doip'); ?></span>
     </a>
@@ -67,6 +73,7 @@ if (is_string($footerHtml) && $footerHtml !== '') {
         <i class="ri-quill-pen-line" aria-hidden="true"></i>
         <span><?php esc_html_e('文章', 'doip'); ?></span>
     </a>
+        <?php endif; ?>
     <button type="button" class="doip-mobile-nav__item" x-data @click="$store.theme.toggle()">
         <i class="ri-contrast-2-line" aria-hidden="true"></i>
         <span x-text="$store.theme.isDark() ? '开灯' : '关灯'"><?php esc_html_e('开灯', 'doip'); ?></span>

@@ -981,31 +981,35 @@
         font-size: 12px;
         line-height: 1.4;
         text-decoration: none;
-        color: #7aa1a1;
+        color: #385451;
         background: #e1e9e5;
         box-shadow: none;
     }
 
     html.dark .doip-tab {
         background: #292c45;
-        color: #5b5f80;
+        color: #d0d5ef;
     }
 
     .doip-tab:hover {
-        color: oklch(var(--doip-ink));
+        text-decoration: underline;
+    }
+
+    .doip-tab:focus-visible {
+        outline: 2px solid currentcolor;
+        outline-offset: 2px;
     }
 
     .doip-tab[aria-selected="true"],
     .doip-tab[aria-current="page"] {
-        background: #22bb6d;
+        background: #107346;
         color: #fff;
         font-weight: 600;
-        box-shadow: none;
     }
 
     html.dark .doip-tab[aria-selected="true"],
     html.dark .doip-tab[aria-current="page"] {
-        background: oklch(var(--doip-accent));
+        background: #344dd5;
         color: #fff;
     }
 
@@ -3322,4 +3326,76 @@
 
 .doip-skip:focus {
     transform: translateY(0);
+}
+
+.doip-comment[data-parent-id]:not([data-parent-id="0"]) {
+    margin-inline-start: clamp(12px, 4vw, 40px);
+    border-inline-start: 2px solid oklch(var(--doip-muted) / 35%);
+    padding-inline-start: 10px;
+}
+
+.doip-comment[id] {
+    scroll-margin-top: 6rem;
+}
+
+.doip-comment:target {
+    background: oklch(var(--doip-muted) / 10%);
+}
+
+.doip-comment__parent,
+.doip-moment__location,
+.doip-create__summary {
+    font-size: 0.875rem;
+    color: oklch(var(--doip-muted));
+    overflow-wrap: anywhere;
+}
+
+.doip-comment__parent,
+.doip-create__summary button {
+    margin-inline: 8px;
+    text-decoration: underline;
+}
+
+.doip-custom-menu {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0.75rem;
+    list-style: none;
+}
+
+.doip-custom-menu a[aria-current="page"] {
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.doip-custom-menu--primary,
+.doip-custom-menu--left {
+    flex-direction: column;
+    align-items: stretch;
+    overflow-wrap: anywhere;
+}
+
+.doip-custom-menu--mobile {
+    min-width: 0;
+    flex: 1;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+@media (width >= 960px) {
+    .doip-topbar__menu-wrap.doip-hide-web { display: none; }
+}
+
+@media (width < 960px) {
+    .doip-topbar__menu-wrap.doip-hide-mobile { display: none; }
+}
+
+.doip-moment__body a.doip-read-more {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
 }

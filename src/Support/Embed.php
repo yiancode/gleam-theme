@@ -23,7 +23,7 @@ final class Embed
     public static function parse(string $format, string $url): ?array
     {
         $url = trim($url);
-        if ($url === '' || ! preg_match('#^https?://#i', $url)) {
+        if (filter_var($url, FILTER_VALIDATE_URL) === false || ! preg_match('#^https?://#i', $url)) {
             return null;
         }
 

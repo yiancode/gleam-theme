@@ -8,6 +8,7 @@ use Doip\Theme\Support\View;
 $compact = isset($compact) && $compact === true;
 ?>
 <div class="doip-tools<?php echo $compact ? ' doip-tools--topbar' : ''; ?>" x-data="header">
+    <?php if (\Doip\Theme\Support\Options::get('header.show_notify_bell', true)) : ?>
     <button
         type="button"
         class="doip-tools__btn doip-tools__btn--bell"
@@ -17,6 +18,7 @@ $compact = isset($compact) && $compact === true;
         <i class="ri-notification-3-line" aria-hidden="true"></i>
         <span class="doip-tools__badge" x-show="$store.inbox.unread > 0" x-text="$store.inbox.unread" x-cloak></span>
     </button>
+    <?php endif; ?>
     <button
         type="button"
         class="doip-tools__btn"

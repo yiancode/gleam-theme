@@ -18,6 +18,13 @@ final class ArticleArchiveTest extends TestCase
         Monkey\setUp();
         \Doip\Theme\Support\Options::flush();
         Functions\when('get_option')->justReturn([]);
+        Functions\when('get_query_var')->justReturn('');
+        Functions\when('get_post_status')->justReturn('publish');
+        Functions\when('get_post_type')->justReturn('page');
+        Functions\when('get_page_template_slug')->justReturn(ArticleArchive::TEMPLATE);
+        Functions\when('home_url')->justReturn('https://example.test/');
+        Functions\when('is_category')->justReturn(false);
+        Functions\when('is_tag')->justReturn(false);
     }
 
     protected function tearDown(): void
@@ -71,11 +78,26 @@ final class ArticleArchiveTest extends TestCase
     {
         Functions\when('is_front_page')->justReturn(false);
         Functions\when('is_page')->alias(static fn (string $page): bool => $page === ArticleArchive::PAGE_PATH);
-        Functions\when('is_page_template')->justReturn(false);
+        Functions\when('is_page_template')->justReturn(true);
         Functions\when('is_singular')->justReturn(false);
         Functions\when('is_post_type_archive')->justReturn(false);
 
         self::assertTrue(ArticleArchive::isCurrent());
+    }
+
+    public function testDraftAndNonListingPagesNeverBecomePublicTargets(): void
+    {
+        $page = new WP_Post();
+        $page->ID = 44;
+        Functions\when('get_page_by_path')->justReturn($page);
+        Functions\when('get_post_type_archive_link')->justReturn('https://example.test/');
+        Functions\when('home_url')->alias(static fn ($path) => 'https://example.test' . $path);
+        Functions\expect('get_permalink')->never();
+        Functions\when('get_post_status')->justReturn('draft');
+        self::assertSame('https://example.test/?post_type=post', ArticleArchive::url());
+        Functions\when('get_post_status')->justReturn('publish');
+        Functions\when('get_page_template_slug')->justReturn('');
+        self::assertSame('https://example.test/?post_type=post', ArticleArchive::url());
     }
 
     public function testSinglePostIsCurrent(): void

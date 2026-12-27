@@ -34,6 +34,17 @@ DOIP_BASE=http://127.0.0.1:8080/blog/ DOIP_CHANNEL=chrome pnpm test:e2e
 
 性能分析为可选检查。若环境中已有 Lighthouse CLI，在同样的测试站设置 DOIP_BASE 后运行 `node tests/e2e/lighthouse.mjs`。主题安装、打包和浏览器回归均不依赖该工具。发布前另运行 `composer audit --locked` 和 `pnpm audit`，记录告警的依赖路径并复核处理结果。
 
+## 隔离发布回归
+
+`tests/e2e/publishing.mjs` 会写入动态、图片和评论。请使用仅监听 127.0.0.1 的全新临时 WordPress，关闭站外网络和发信，保留一篇默认文章，启用友好链接、拾光和默认设置。只在这份临时站的 wp-config.php 中启用 `WP_ENVIRONMENT_TYPE` 为 `local` 和 `GLEAM_FIXTURE` 为布尔值 `true`。设置 WP_ROOT 为临时站根目录，DOIP_IMAGE 为测试 PNG 的完整路径。DOIP_USER、DOIP_PASSWORD 仅在本机为临时管理员注入。测试后销毁临时站。
+
+```sh
+export DOIP_FIXTURE=disposable DOIP_BASE=http://127.0.0.1:8080 DOIP_CHANNEL=chrome DOIP_OFFLINE=1
+php tests/e2e/fixture.php
+node tests/e2e/publishing.mjs
+DOIP_POST_URL=longnote/ DOIP_MOMENT_URL=m/first-check/ pnpm test:e2e
+```
+
 ## 提交变更
 
 - 一个 PR 处理一个问题，写清验证步骤、预期和已知限制。对布局变化附脱敏截图，至少覆盖 320px 和桌面宽度。

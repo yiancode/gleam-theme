@@ -2,35 +2,21 @@
 
 declare(strict_types=1);
 
+use Doip\Theme\Ajax\CommentController;
 use Doip\Theme\Support\Nonce;
 use Doip\Theme\Support\Options;
-use Doip\Theme\Support\View;
 
 if (post_password_required()) {
     return;
 }
 
 $pid = (int) get_the_ID();
-$perPage = \Doip\Theme\Ajax\CommentController::perPage();
-// Page 1 of top-level comments (newest first). Older pages load via AJAX
-// (doip_comment_list) and append to the list end.
-$comments = get_comments([
-    'post_id' => $pid,
-    'parent'  => 0,
-    'order'   => 'DESC',
-    'status'  => 'approve',
-    'number'  => $perPage,
-]);
-$count = (int) get_comments([
-    'post_id' => $pid,
-    'parent'  => 0,
-    'status'  => 'approve',
-    'count'   => true,
-]);
-$hasMore = $count > $perPage;
-$requireLogin = (bool) Options::get('comment.require_login', false);
+$firstPage = CommentController::pageData($pid, 1);
+$count = $firstPage['total'];
+$hasMore = $firstPage['hasMore'];
+$requireLogin = CommentController::requiresLogin();
 $robotCheck   = (bool) Options::get('comment.robot_check', true);
-$disabled     = (bool) Options::get('comment.disable_comments', false);
+$disabled     = CommentController::isClosed($pid);
 $loggedIn     = is_user_logged_in();
 $currentUser  = wp_get_current_user();
 
@@ -56,7 +42,7 @@ if (! $loggedIn && $robotCheck && ! $disabled) {
     data-has-more="<?php echo $hasMore ? '1' : '0'; ?>"
 >
     <header class="doip-comments__head">
-        <h2><?php printf(
+        <h2 data-comments-count="<?php echo (int) $count; ?>"><?php printf(
             /* translators: %d comment count */
             esc_html__('%d 条评论', 'doip'),
             $count
@@ -156,11 +142,7 @@ if (! $loggedIn && $robotCheck && ! $disabled) {
         <?php if ($count === 0) : ?>
             <p class="doip-empty doip-comments__empty"><?php esc_html_e('还没有评论，来说两句', 'doip'); ?></p>
         <?php else : ?>
-            <?php foreach ($comments as $comment) {
-                if ($comment instanceof WP_Comment) {
-                    View::part('parts/comment-item', ['comment' => $comment]);
-                }
-            } ?>
+            <?php echo implode('', $firstPage['items']); ?>
         <?php endif; ?>
     </div>
 

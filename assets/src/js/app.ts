@@ -7,6 +7,7 @@ import '../css/main.css';
 import { createThemeStore } from './stores/theme';
 import { createCommentBox } from './components/commentBox';
 import { createMomentCard } from './components/momentCard';
+import { createPostFeed } from './components/postFeed';
 import { createMomentFeed } from './components/momentFeed';
 import { createMessageInbox } from './components/messageInbox';
 import { createMomentForm } from './components/momentForm';
@@ -77,6 +78,7 @@ Alpine.data('header', (): HeaderState => ({
 }));
 
 Alpine.data('messageInbox', createMessageInbox);
+Alpine.data('postFeed', createPostFeed);
 Alpine.data('momentFeed', createMomentFeed);
 Alpine.data('momentForm', createMomentForm);
 Alpine.data('momentCard', createMomentCard);
@@ -94,6 +96,7 @@ document.addEventListener('doip:toast', (event: Event) => {
   const detail = (event as CustomEvent<string>).detail;
   const el = document.createElement('div');
   el.className = 'doip-toast';
+  el.setAttribute('role', 'status');
   el.textContent = detail;
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('doip-toast--show'));

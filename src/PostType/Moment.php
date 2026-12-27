@@ -141,6 +141,7 @@ final class Moment
         }
 
         register_post_meta(self::SLUG, self::META_LOCATION, array_merge($common, [
+            'show_in_rest'      => false,
             'type'              => 'string',
             'sanitize_callback' => 'sanitize_text_field',
         ]));
@@ -221,63 +222,24 @@ final class Moment
         return $out;
     }
 
-    /**
-     * Heal moment content against three messy real-world inputs we keep seeing
-     * from migrated Pix data and copy-pasted snippets:
-     *
-     *   1. Half-broken `<img src="…" alt="…">` strings that ended up stored as
-     *      text (full-width quotes, double-escaped, etc.) and now show their
-     *      tag fragments to readers.
-     *   2. Bare image URLs on their own line — heal these into proper images.
-     *   3. URLs to images sitting inside otherwise plain text.
-     *
-     * Only registered for the `moment` post type so article content is left
-     * untouched.
-     */
+    /** Only render a standalone image URL. Never rewrite markup or stored text. */
     public static function healContent(string $content): string
     {
-        if ($content === '') {
+        $url = trim($content);
+        if (! preg_match('~\Ahttps?://[^\s<>"\']+\.(?:jpe?g|png|gif|webp|avif|bmp)(?:\?[^\s<>"\']*)?\z~i', $url)) {
             return $content;
         }
+        return sprintf('<img src="%s" alt="" loading="lazy" />', esc_url($url));
+    }
 
-        $imageExt = 'jpe?g|png|gif|webp|avif|bmp';
-
-        // 1. Pull image URLs out of *broken* img-tag-shaped text. Match the
-        //    `src=` URL even when surrounding quotes are full-width or the
-        //    closing `>` survived as literal text. Replace the entire fragment
-        //    so the trailing `" alt="…">` debris doesn't leak.
-        $content = (string) preg_replace_callback(
-            '#<\s*img\b[^>]*?src\s*=\s*["\'\x{201C}\x{201D}\x{FF02}]?(https?://[^\s"\'\x{201C}\x{201D}\x{FF02}<>]+\.(?:' . $imageExt . ')(?:\?[^\s"\'\x{201C}\x{201D}\x{FF02}<>]*)?)["\'\x{201C}\x{201D}\x{FF02}]?[^<]*?>#iu',
-            static fn (array $m): string => sprintf(
-                '<img src="%s" alt="" loading="lazy" />',
-                esc_url($m[1])
-            ),
-            $content
-        );
-
-        // 2. Headless img debris: the opening `<img src="` was lost in
-        //    migration, leaving a bare URL trailed by `" alt="…">` style
-        //    leftovers. Match URL + the dangling attribute tail and rebuild a
-        //    clean tag. Runs before rule 3 so the tail isn't mistaken for text.
-        $content = (string) preg_replace_callback(
-            '#(https?://[^\s"\'\x{201C}\x{201D}\x{FF02}<>]+\.(?:' . $imageExt . ')(?:\?[^\s"\'\x{201C}\x{201D}\x{FF02}<>]*)?)["\'\x{201C}\x{201D}\x{FF02}]\s*(?:alt\s*=\s*["\'\x{201C}\x{201D}\x{FF02}][^"\'\x{201C}\x{201D}\x{FF02}<>]*["\'\x{201C}\x{201D}\x{FF02}]\s*)?/?\s*>#iu',
-            static fn (array $m): string => sprintf(
-                '<img src="%s" alt="" loading="lazy" />',
-                esc_url($m[1])
-            ),
-            $content
-        );
-
-        // 3. Bare image URLs sitting on their own line/paragraph.
-        $content = (string) preg_replace_callback(
-            '#(^|\n|<br\s*/?>)\s*(https?://[^\s<>"\']+\.(?:' . $imageExt . ')(?:\?[^\s<>"\']*)?)\s*(?=\n|$|<br\s*/?>)#i',
-            static fn (array $m): string => $m[1] . sprintf(
-                '<img src="%s" alt="" loading="lazy" />',
-                esc_url($m[2])
-            ),
-            $content
-        );
-
-        return $content;
+    /** @return array{min:int,max:int,gallery:int} */
+    public static function limits(): array
+    {
+        $max = max(1, (int) Options::get('moment.max_length', 2000));
+        return [
+            'max' => $max,
+            'min' => min($max, max(1, (int) Options::get('moment.min_length', 6))),
+            'gallery' => min(9, max(1, (int) Options::get('moment.max_gallery', 9))),
+        ];
     }
 }

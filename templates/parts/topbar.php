@@ -16,7 +16,7 @@ $isModalSearch = Options::get('header.search_style', 'inline') === 'modal';
     <div class="doip-topbar__brand">
         <?php View::part('parts/brand'); ?>
     </div>
-    <div class="doip-topbar__menu-wrap" @click.outside="menuOpen = false">
+    <div class="doip-topbar__menu-wrap<?php echo Options::get('header.top_nav_on_web', true) ? '' : ' doip-hide-web'; ?><?php echo Options::get('header.top_nav_on_m', true) ? '' : ' doip-hide-mobile'; ?>" @click.outside="menuOpen = false">
         <button
             type="button"
             class="doip-topbar__menu-btn"
@@ -33,7 +33,11 @@ $isModalSearch = Options::get('header.search_style', 'inline') === 'modal';
             x-cloak
             x-transition.opacity.duration.150ms
         >
-            <?php View::part('parts/content-tabs'); ?>
+            <?php if (has_nav_menu('primary')) {
+                wp_nav_menu(['theme_location' => 'primary', 'container' => false, 'menu_class' => 'doip-custom-menu doip-custom-menu--primary', 'fallback_cb' => false, 'depth' => 1]);
+            } else {
+                View::part('parts/content-tabs');
+            } ?>
         </div>
     </div>
 

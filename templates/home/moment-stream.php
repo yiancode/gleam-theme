@@ -36,5 +36,6 @@ if ($result['posts'] !== []) {
             </div>
         <?php } ?>
     </div>
+    <p role="status" x-cloak x-show="error" x-text="error"></p>
     <div data-feed-sentinel aria-hidden="true"></div>
 </section>

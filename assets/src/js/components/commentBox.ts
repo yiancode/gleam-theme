@@ -47,6 +47,8 @@ interface CommentBoxState {
   loadingMore: boolean;
   root: HTMLElement | null;
   init(): void;
+  destroy(): void;
+  revealReply(): Promise<void>;
   insertEmoji(emoji: string): void;
   clearReply(): void;
   submit(): Promise<void>;
@@ -54,6 +56,7 @@ interface CommentBoxState {
 }
 
 export function createCommentBox(): CommentBoxState {
+  let onHash: (() => void) | undefined;
   return {
     postId: 0,
     loggedIn: false,
@@ -81,6 +84,9 @@ export function createCommentBox(): CommentBoxState {
       this.loggedIn = root.dataset.loggedIn === '1';
       this.robotToken = root.dataset.robotToken ?? '';
       this.hasMore = root.dataset.hasMore === '1';
+      onHash = () => { void this.revealReply(); };
+      window.addEventListener('hashchange', onHash);
+      onHash();
       root.addEventListener('click', (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
@@ -90,6 +96,22 @@ export function createCommentBox(): CommentBoxState {
         this.replyName = button.dataset.replyAuthor ?? '';
         root.querySelector<HTMLTextAreaElement>('textarea')?.focus();
       });
+    },
+
+    destroy(): void {
+      if (onHash) window.removeEventListener('hashchange', onHash);
+      this.root = null;
+    },
+
+    async revealReply(): Promise<void> {
+      const hash = location.hash;
+      if (!/^#comment-\d+$/.test(hash)) return;
+      while (this.root && this.hasMore && !this.loadingMore && !this.root.querySelector(hash)) {
+        const page = this.page;
+        await this.loadMore();
+        if (this.page === page || location.hash !== hash) return;
+      }
+      this.root?.querySelector(hash)?.scrollIntoView({ block: 'center' });
     },
 
     clearReply(): void {
@@ -143,7 +165,14 @@ export function createCommentBox(): CommentBoxState {
             const empty = list.querySelector('.doip-comments__empty');
             if (empty) empty.remove();
             // HTML rendered server-side through wp_kses_post; safe.
-            list.insertAdjacentHTML('afterbegin', resp.html);
+            const parent = list.querySelector('#comment-' + payload.parent);
+            if (parent) parent.insertAdjacentHTML('afterend', resp.html);
+            else list.insertAdjacentHTML('afterbegin', resp.html);
+            const count = this.root?.querySelector<HTMLElement>('[data-comments-count]');
+            if (count) {
+              count.dataset.commentsCount = String(Number(count.dataset.commentsCount) + 1);
+              count.textContent = count.textContent?.replace(/\d+/, count.dataset.commentsCount) ?? '';
+            }
           }
         }
         this.content = '';
@@ -168,7 +197,12 @@ export function createCommentBox(): CommentBoxState {
         const list = this.root?.querySelector<HTMLElement>('[data-comments-list]') ?? null;
         if (list && resp.items.length > 0) {
           // Server-rendered through wp_kses_post; appended after existing ones.
-          list.insertAdjacentHTML('beforeend', resp.items.join(''));
+          const incoming = document.createElement('template');
+          incoming.innerHTML = resp.items.join('');
+          incoming.content.querySelectorAll('[data-comment-id]').forEach((row) => {
+            if (row.id && list.querySelector('#' + row.id)) row.remove();
+          });
+          list.append(incoming.content);
         }
         this.page = nextPage;
         this.hasMore = resp.hasMore;

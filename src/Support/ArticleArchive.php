@@ -18,10 +18,8 @@ final class ArticleArchive
     public static function url(): string
     {
         $id = (int) Options::get('general.article_page_id', 0);
-        $page = $id > 0 && get_post_status($id) === 'publish' && get_page_template_slug($id) === self::TEMPLATE
-            ? get_post($id)
-            : get_page_by_path(self::PAGE_PATH);
-        if ($page instanceof \WP_Post) {
+        $page = self::validPage($id) ? get_post($id) : get_page_by_path(self::PAGE_PATH);
+        if ($page instanceof \WP_Post && self::validPage($page->ID)) {
             $permalink = get_permalink($page);
             if (is_string($permalink) && $permalink !== '') {
                 return $permalink;
@@ -29,11 +27,17 @@ final class ArticleArchive
         }
 
         $archive = get_post_type_archive_link('post');
-        if (is_string($archive) && $archive !== '') {
+        if (is_string($archive) && $archive !== '' && rtrim($archive, '/') !== rtrim(home_url('/'), '/')) {
             return $archive;
         }
 
         return (string) home_url('/?post_type=post');
+    }
+
+    public static function validPage(int $id): bool
+    {
+        return $id > 0 && get_post_status($id) === 'publish' && get_post_type($id) === 'page'
+            && get_page_template_slug($id) === self::TEMPLATE;
     }
 
     /**
@@ -42,12 +46,14 @@ final class ArticleArchive
      */
     public static function isCurrent(): bool
     {
+        if (get_query_var('post_type') === 'post' && is_home()) {
+            return true;
+        }
         if (is_front_page()) {
             return false;
         }
 
-        return is_page(self::PAGE_PATH)
-            || is_page_template(self::TEMPLATE)
+        return is_page_template(self::TEMPLATE) || is_category() || is_tag()
             || is_singular('post')
             || is_post_type_archive('post');
     }

@@ -19,7 +19,7 @@ $isMomentView = is_post_type_archive('moment')
     || (string) get_query_var('post_type') === 'moment'
     || is_page_template('page-templates/page-moment.php');
 
-$isPostView = is_singular('post')
+$isPostView = ArticleArchive::isCurrent()
     || is_category()
     || is_tag()
     || is_author()

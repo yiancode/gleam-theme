@@ -118,6 +118,22 @@ final class SettingsPage
             }
             $clean[$sectionId] = self::sanitizeSection($section->fields(), $sectionInput, $clean[$sectionId] ?? []);
         }
+        if (! empty($clean['comment']['serverchan_clear'])) {
+            unset($clean['comment']['serverchan_key'], $clean['comment']['serverchan_clear']);
+            $clean['comment']['serverchan_enabled'] = false;
+        }
+        if (isset($input['moment']) && is_array($clean['moment'] ?? null)) {
+            $values = $clean['moment'];
+            $min = (int) ($values['min_length'] ?? 6);
+            $max = (int) ($values['max_length'] ?? 2000);
+            $gallery = (int) ($values['max_gallery'] ?? 9);
+            if ($min < 1 || $max < $min || $gallery < 1 || $gallery > 9
+                || (int) ($values['page_size'] ?? 10) < 1 || (int) ($values['page_size'] ?? 10) > 100
+                || (int) ($values['max_upload_mb'] ?? 5) < 1 || (int) ($values['read_more_num'] ?? 200) < 1) {
+                add_settings_error(Options::OPTION_KEY, 'invalid_limits', __('未保存。请核对正整数字数上下限、图片数（1–9）和每页数量（1–100）。', 'doip'));
+                return Options::all();
+            }
+        }
         Options::flush();
         return $clean;
     }
@@ -209,7 +225,7 @@ final class SettingsPage
             </nav>
             <?php
             if ($activeTab === 'general' && current_user_can('publish_pages')) {
-                if (! get_page_by_path(ArticleArchive::PAGE_PATH) && ! Options::get('general.article_page_id')) {
+                if (! get_page_by_path(ArticleArchive::PAGE_PATH) && ! ArticleArchive::validPage((int) Options::get('general.article_page_id', 0))) {
                     ?>
                     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                         <?php wp_nonce_field('gleam_create_article'); ?>
@@ -229,6 +245,7 @@ final class SettingsPage
         } else {
             ?>
                 <form method="post" action="options.php">
+                    <?php settings_errors(Options::OPTION_KEY); ?>
                     <?php settings_fields(self::OPTION_GROUP); ?>
                     <?php
                 foreach ($sections as $section) {

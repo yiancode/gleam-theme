@@ -8,7 +8,7 @@ if (! isset($comment) || ! ($comment instanceof WP_Comment)) {
 }
 $approved = $comment->comment_approved === '1';
 ?>
-<article class="doip-comment<?php echo $approved ? '' : ' is-pending'; ?>" data-comment-id="<?php echo esc_attr($comment->comment_ID); ?>">
+<article id="comment-<?php echo (int) $comment->comment_ID; ?>" data-parent-id="<?php echo (int) $comment->comment_parent; ?>" class="doip-comment<?php echo $approved ? '' : ' is-pending'; ?>" data-comment-id="<?php echo esc_attr($comment->comment_ID); ?>">
     <img
         class="doip-comment__avatar"
         src="<?php echo esc_url(get_avatar_url($comment, ['size' => 72])); ?>"
@@ -40,11 +40,17 @@ $approved = $comment->comment_approved === '1';
         <div class="doip-comment__content doip-prose">
             <?php echo wp_kses_post(wpautop((string) $comment->comment_content)); ?>
         </div>
+        <?php if ((int) $comment->comment_parent > 0) : ?>
+            <a class="doip-comment__parent" href="#comment-<?php echo (int) $comment->comment_parent; ?>"><?php esc_html_e('查看上级评论', 'doip'); ?></a>
+        <?php endif; ?>
+        <?php if (! \Doip\Theme\Ajax\CommentController::isClosed((int) $comment->comment_post_ID)
+            && (is_user_logged_in() || ! \Doip\Theme\Ajax\CommentController::requiresLogin())) : ?>
         <button
             type="button"
             class="doip-comment__reply"
             data-reply-to="<?php echo esc_attr((string) $comment->comment_ID); ?>"
             data-reply-author="<?php echo esc_attr((string) $comment->comment_author); ?>"
         ><?php esc_html_e('回复', 'doip'); ?></button>
+        <?php endif; ?>
     </div>
 </article>

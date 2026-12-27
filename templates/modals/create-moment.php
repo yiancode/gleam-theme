@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Doip\Theme\PostType\Moment;
 use Doip\Theme\PostType\MomentTopic;
 use Doip\Theme\Support\Options;
 
@@ -11,6 +12,7 @@ if (! is_user_logged_in() || ! current_user_can('publish_posts')) {
 
 $topics = get_terms([
     'taxonomy'   => MomentTopic::SLUG,
+    'include'    => \Doip\Theme\Support\Options::termIds('moment'),
     'hide_empty' => false,
 ]);
 $topicsJson = wp_json_encode(
@@ -27,9 +29,10 @@ $canUpload = is_user_logged_in() && current_user_can('upload_files');
 <div
     data-moment-config
     data-topics="<?php echo esc_attr((string) $topicsJson); ?>"
-    data-max-gallery="<?php echo esc_attr((string) (int) Options::get('moment.max_gallery', 9)); ?>"
-    data-min-length="<?php echo esc_attr((string) (int) Options::get('moment.min_length', 6)); ?>"
-    data-max-length="<?php echo esc_attr((string) (int) Options::get('moment.max_length', 2000)); ?>"
+    data-default-topic="<?php echo esc_attr((string) Options::get('moment.default_cat', '')); ?>"
+    data-max-gallery="<?php echo esc_attr((string) Moment::limits()['gallery']); ?>"
+    data-min-length="<?php echo esc_attr((string) Moment::limits()['min']); ?>"
+    data-max-length="<?php echo esc_attr((string) Moment::limits()['max']); ?>"
     data-can-upload="<?php echo $canUpload ? '1' : '0'; ?>"
     data-admin-url="<?php echo esc_attr((string) admin_url()); ?>"
     data-logout-url="<?php echo esc_attr((string) wp_logout_url(home_url('/'))); ?>"
@@ -61,7 +64,7 @@ $canUpload = is_user_logged_in() && current_user_can('upload_files');
                             @click="open = !open"
                             :aria-expanded="open"
                         >
-                            <span x-text="topicLabel || '#<?php echo esc_js(__('日常', 'doip')); ?>'"></span>
+                            <span x-text="topicLabel || '<?php echo esc_js(__('不选话题', 'doip')); ?>'"></span>
                             <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
                         </button>
                         <ul class="doip-create__topic-menu" x-show="open" x-cloak x-transition>
@@ -87,7 +90,6 @@ $canUpload = is_user_logged_in() && current_user_can('upload_files');
                         x-model="content"
                         rows="4"
                         placeholder="<?php esc_attr_e('今日份分享！', 'doip'); ?>"
-                        :maxlength="maxLength"
                     ></textarea>
 
                     <div class="doip-create__tools">
@@ -171,6 +173,13 @@ $canUpload = is_user_logged_in() && current_user_can('upload_files');
                         />
                     </div>
 
+                    <p class="doip-create__summary" aria-live="polite">
+                        <span x-text="formatLabel"></span>
+                        <button type="button" x-show="format !== 'text'" @click="setFormat('text')">改发文字</button>
+                    </p>
+                    <label x-show="location" x-cloak>
+                        <input type="checkbox" x-model="showLocation"> 同意公开显示位置「<span x-text="location"></span>」
+                    </label>
                     <div class="doip-create__inserts">
                         <?php if ($canUpload) : ?>
                             <button type="button" class="doip-create__insert" @click="openMediaLibrary">

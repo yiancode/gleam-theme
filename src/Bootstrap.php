@@ -47,6 +47,7 @@ final class Bootstrap
         add_action('init', [Moment::class, 'register']);
         add_action('init', [MomentTopic::class, 'register']);
         add_action('init', [Moment::class, 'registerMeta']);
+        add_filter('query_vars', static fn (array $vars): array => array_merge($vars, ['gleam_page']));
         add_filter('the_content', [self::class, 'healMomentContent'], 7);
         add_action('init', [MomentTopic::class, 'seedDefaultTerms'], 20);
         add_action('rest_api_init', [MusicApi::class, 'register']);

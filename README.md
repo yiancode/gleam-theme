@@ -4,7 +4,7 @@
 
 **[下载 WordPress 主题安装包（v0.5.0-rc.3）](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.3/gleam-0.5.0-rc.3.zip)**　·　[预发布说明](https://github.com/yiancode/gleam-theme/releases/tag/v0.5.0-rc.3)　·　[所有版本](https://github.com/yiancode/gleam-theme/releases)
 
-当前为公开测试版。建议先在测试站试装，已有站点请先[备份并确认可恢复](docs/upgrade.md)。
+当前公开下载保留 RC3。main 已进入 RC4 候选阶段，安装包名称为 `gleam-0.5.0-rc.4.zip`。新版本公开后请从发布页选择对应版本。建议先在测试站试装，已有站点请先[备份并确认可恢复](docs/upgrade.md)。
 
 [安装与常见问题](docs/install.md) · [升级与恢复](docs/upgrade.md) · [隐私说明](docs/privacy.md) · [更新记录](CHANGELOG.md)
 
@@ -20,7 +20,7 @@
 
 想参与测试，可以下载[试装资料包](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.3/gleam-0.5.0-rc.3-trial-kit.zip)，解压后按里面的指南体验。普通问题请[提交反馈](https://github.com/yiancode/gleam-theme/issues/new/choose)，涉及安全或隐私的问题请[私下报告](https://github.com/yiancode/gleam-theme/security/advisories/new)。
 
-本版的[完整源码](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.3/gleam-0.5.0-rc.3-source.zip)与[校验清单](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.3/SHA256SUMS)可单独下载。将安装包、源码包和校验清单放在同一目录，运行 `shasum -a 256 -c SHA256SUMS` 核对两个 ZIP。
+公开版 RC3 的[完整源码](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.3/gleam-0.5.0-rc.3-source.zip)与[校验清单](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.3/SHA256SUMS)可单独下载。将安装包、源码包和校验清单放在同一目录，运行 `shasum -a 256 -c SHA256SUMS` 核对两个 ZIP。
 
 ## 两种写作节奏
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Doip\Theme\PostType\Moment;
 use Doip\Theme\Support\Media;
+use Doip\Theme\Support\Options;
 use Doip\Theme\Support\Pin;
 
 /** @var int|null $post_id */
@@ -20,6 +21,15 @@ if (post_password_required($postId)) {
 
 $format  = (string) (get_post_meta($postId, Moment::META_FORMAT, true) ?: 'text');
 $gallery = get_post_meta($postId, Moment::META_GALLERY, true);
+$preview = '';
+$limit = max(1, (int) Options::get('moment.read_more_num', 200));
+if (empty($full_content) && Options::get('moment.read_more_op', true)) {
+    $text = trim(wp_strip_all_tags(strip_shortcodes((string) get_post_field('post_content', $postId, 'raw'))));
+    if (mb_strlen($text) > $limit) {
+        $preview = mb_substr($text, 0, $limit);
+    }
+}
+
 $likes   = (int) get_post_meta($postId, Moment::META_LIKES, true);
 $views   = (int) get_post_meta($postId, Moment::META_VIEWS, true);
 $comments = (int) get_comments_number($postId);
@@ -59,7 +69,11 @@ $liked = $userId > 0 && in_array($userId, $likedUsers, true);
     </header>
 
     <div class="doip-moment__body doip-prose">
-        <?php the_content(); ?>
+        <?php if ($preview !== '') : ?>
+            <p><?php echo esc_html($preview); ?>… <a class="doip-read-more" href="<?php echo esc_url(get_permalink($postId)); ?>"><?php esc_html_e('阅读更多', 'doip'); ?></a></p>
+        <?php else : ?>
+            <?php the_content(); ?>
+        <?php endif; ?>
     </div>
 
     <?php if ($format === 'image' && is_array($gallery) && $gallery !== []) : ?>
@@ -80,6 +94,12 @@ $liked = $userId > 0 && in_array($userId, $likedUsers, true);
         <?php View::part('parts/moment-media', ['post_id' => $postId, 'format' => $format]); ?>
     <?php endif; ?>
 
+    <?php if (get_post_meta($postId, '_doip_location_public', true) === '1') :
+        $location = (string) get_post_meta($postId, Moment::META_LOCATION, true);
+        if ($location !== '') : ?>
+            <p class="doip-moment__location"><i class="ri-map-pin-2-line" aria-hidden="true"></i> <?php echo esc_html($location); ?></p>
+        <?php endif; ?>
+    <?php endif; ?>
     <footer class="doip-moment__foot">
         <div class="doip-moment__actions">
             <button

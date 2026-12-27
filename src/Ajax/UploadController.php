@@ -85,6 +85,7 @@ final class UploadController extends BaseController
             wp_send_json_error(['message' => __('附件写入失败', 'doip')], 500);
         }
 
+        update_post_meta($attachmentId, '_doip_pending_upload', '1');
         $metadata = wp_generate_attachment_metadata($attachmentId, (string) $result['file']);
         wp_update_attachment_metadata($attachmentId, $metadata);
 

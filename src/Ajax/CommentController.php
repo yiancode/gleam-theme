@@ -8,7 +8,6 @@ use Doip\Theme\Support\Inbox;
 use Doip\Theme\Support\Options;
 use Doip\Theme\Support\View;
 use WP_Comment;
-use WP_Comment_Query;
 use WP_Error;
 
 final class CommentController extends BaseController
@@ -42,59 +41,65 @@ final class CommentController extends BaseController
             wp_send_json_error(['message' => __('文章不存在', 'doip')], 404);
         }
 
+        wp_send_json_success(self::pageData($pid, $page));
+    }
+
+    public static function requiresLogin(): bool
+    {
+        return get_option('comment_registration') || Options::get('comment.require_login', false);
+    }
+
+    public static function isClosed(int $postId): bool
+    {
+        return Options::get('comment.disable_comments', false) || ! comments_open($postId);
+    }
+
+    /** @return array{items:list<string>,page:int,total:int,hasMore:bool} */
+    public static function pageData(int $pid, int $page): array
+    {
         $per = self::perPage();
+        $base = ['post_id' => $pid, 'status' => 'approve', 'orderby' => 'comment_ID', 'order' => 'DESC'];
+        $roots = get_comments($base + ['parent' => 0, 'offset' => ($page - 1) * $per, 'number' => $per + 1]);
+        $roots = is_array($roots) ? array_filter($roots, static fn ($root): bool => $root instanceof WP_Comment) : [];
+        $hasMore = count($roots) > $per;
+        $roots = array_slice($roots, 0, $per);
 
-        // Total top-level approved comments — drives hasMore without a second
-        // unbounded query.
-        $total = (int) get_comments([
-            'post_id' => $pid,
-            'parent'  => 0,
-            'status'  => 'approve',
-            'count'   => true,
-        ]);
-
-        $query = new WP_Comment_Query();
-        $comments = $query->query([
-            'post_id' => $pid,
-            'parent'  => 0,
-            'status'  => 'approve',
-            'orderby' => 'comment_date_gmt',
-            'order'   => 'DESC',
-            'number'  => $per,
-            'offset'  => ($page - 1) * $per,
-        ]);
-
-        $items = [];
-        if (is_array($comments)) {
-            foreach ($comments as $comment) {
-                if ($comment instanceof WP_Comment) {
-                    $items[] = View::render('parts/comment-item', ['comment' => $comment]);
+        // One query per depth, independent of the number of siblings.
+        $children = [];
+        $parents = array_map('intval', array_column($roots, 'comment_ID'));
+        while ($parents !== []) {
+            $batch = get_comments($base + ['parent__in' => $parents, 'number' => 0]);
+            $parents = [];
+            foreach (is_array($batch) ? $batch : [] as $child) {
+                if (! $child instanceof WP_Comment) {
+                    continue;
                 }
+                $children[(int) $child->comment_parent][] = $child;
+                $parents[] = (int) $child->comment_ID;
             }
         }
-
-        wp_send_json_success([
-            'items'   => $items,
-            'page'    => $page,
-            'hasMore' => ($page * $per) < $total,
-            'total'   => $total,
-        ]);
+        $items = [];
+        $stack = array_reverse($roots);
+        while ($stack !== []) {
+            $comment = array_pop($stack);
+            $items[] = View::render('parts/comment-item', ['comment' => $comment]);
+            foreach (array_reverse($children[(int) $comment->comment_ID] ?? []) as $reply) {
+                $stack[] = $reply;
+            }
+        }
+        return ['items' => $items, 'page' => $page, 'hasMore' => $hasMore, 'total' => (int) get_comments_number($pid)];
     }
 
     public static function submit(): void
     {
         self::authorizeRequest(self::ACTION_SUBMIT);
 
-        if (Options::get('comment.disable_comments', false)) {
-            wp_send_json_error(['message' => __('评论已关闭', 'doip')], 403);
-        }
-
         $pid = self::postInt('post_id');
         if (! Inbox::isPublicThread($pid)) {
             wp_send_json_error(['message' => __('文章不存在', 'doip')], 404);
         }
 
-        if (! comments_open($pid)) {
+        if (self::isClosed($pid)) {
             wp_send_json_error(['message' => __('评论已关闭', 'doip')], 403);
         }
         $parent = self::postInt('parent');
@@ -104,8 +109,7 @@ final class CommentController extends BaseController
                 wp_send_json_error(['message' => __('回复目标不可用', 'doip')], 422);
             }
         }
-        $requireLogin = get_option('comment_registration') || Options::get('comment.require_login', false);
-        if ($requireLogin) {
+        if (self::requiresLogin()) {
             self::requireLogin();
         }
 

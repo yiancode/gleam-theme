@@ -47,8 +47,9 @@ final class MomentController extends BaseController
         $title    = self::postString('title');
         $embed    = self::postString('embed');
 
-        $min = max(1, (int) Options::get('moment.min_length', 6));
-        $max = max(20, (int) Options::get('moment.max_length', 2000));
+        $limits = Moment::limits();
+        $min = $limits['min'];
+        $max = $limits['max'];
         $length = mb_strlen($content);
         if ($length < $min) {
             wp_send_json_error(
@@ -71,18 +72,53 @@ final class MomentController extends BaseController
             );
         }
 
-        $finalTitle = $title !== ''
-            ? mb_substr(wp_strip_all_tags($title), 0, 80)
-            : mb_substr(wp_strip_all_tags($content), 0, 60);
-
+        if ($format !== strtolower(self::postString('format', 'text'))
+            || ($format !== 'image' && $gallery !== [])
+            || ($embed !== '' && ! in_array($format, ['audio', 'video', 'card'], true))) {
+            wp_send_json_error(['message' => __('请确认发布类型和已选媒体一致。', 'doip')], 422);
+        }
+        $meta = [Moment::META_FORMAT => $format];
+        if ($format === 'image') {
+            $images = Moment::sanitizeGallery($gallery);
+            foreach ($images as $image) {
+                if (! preg_match('~^https?://[^/\s]+~i', (string) $image['src'])) {
+                    wp_send_json_error(['message' => __('图片地址无效。', 'doip')], 422);
+                }
+            }
+            if ($images === [] || count($images) !== count($gallery) || count($images) > $limits['gallery']) {
+                wp_send_json_error(['message' => sprintf(__('请选择 1 至 %d 张有效图片。', 'doip'), $limits['gallery'])], 422);
+            }
+            $meta[Moment::META_GALLERY] = $images;
+        }
+        if (in_array($format, ['video', 'audio', 'card'], true)) {
+            $parsed = Embed::parse($format, $embed);
+            if ($parsed === null || empty($parsed['url'])) {
+                wp_send_json_error(['message' => __('请填写有效的媒体链接，或切换到文字。', 'doip')], 422);
+            }
+            $meta[match ($format) {
+                'video' => Moment::META_VIDEO,
+                'audio' => Moment::META_AUDIO,
+                default => Moment::META_CARD,
+            }] = $parsed;
+        }
+        if ($location !== '') {
+            $meta[Moment::META_LOCATION] = sanitize_text_field($location);
+            $meta['_doip_location_public'] = self::postInt('show_location') === 1 ? '1' : '0';
+        }
+        $term = $topic === '' ? null : get_term_by('slug', $topic, MomentTopic::SLUG);
+        if ($topic !== '' && ! $term instanceof WP_Term) {
+            wp_send_json_error(['message' => __('话题不存在，请重新选择。', 'doip')], 422);
+        }
+        // The form reader already unslashed these values. WordPress unslashes
+        // post fields and meta_input again on insert.
         $insertResult = wp_insert_post([
             'post_type'    => Moment::SLUG,
             'post_status'  => 'publish',
-            'post_content' => wp_kses_post($content),
-            'post_title'   => $finalTitle,
+            'post_content' => wp_slash(wp_kses_post($content)),
+            'post_title'   => wp_slash(mb_substr(wp_strip_all_tags($title !== '' ? $title : $content), 0, $title !== '' ? 80 : 60)),
             'post_author'  => get_current_user_id(),
+            'meta_input'   => wp_slash($meta),
         ], true);
-
         if (is_wp_error($insertResult)) {
             wp_send_json_error(['message' => $insertResult->get_error_message()], 500);
         }
@@ -90,60 +126,36 @@ final class MomentController extends BaseController
         if ($postId <= 0) {
             wp_send_json_error(['message' => __('发布失败', 'doip')], 500);
         }
+        if ($term instanceof WP_Term) {
+            $assigned = wp_set_object_terms($postId, [$term->term_id], MomentTopic::SLUG, false);
+            if (is_wp_error($assigned)) {
+                wp_update_post(['ID' => $postId, 'post_status' => 'draft']);
+                wp_send_json_error(['message' => __('话题保存失败，请在后台检查草稿。', 'doip')], 500);
+            }
+        }
 
-        update_post_meta($postId, Moment::META_FORMAT, $format);
-
-        if ($format === 'image') {
-            $cleanGallery = Moment::sanitizeGallery($gallery);
-            if ($cleanGallery === []) {
-                $format = 'text';
-                update_post_meta($postId, Moment::META_FORMAT, 'text');
-            } else {
-                update_post_meta($postId, Moment::META_GALLERY, $cleanGallery);
-                foreach ($cleanGallery as $item) {
-                    if (isset($item['src']) && is_string($item['src'])) {
-                        $attachId = (int) attachment_url_to_postid($item['src']);
-                        if ($attachId > 0) {
-                            wp_update_post([
-                                'ID'          => $attachId,
-                                'post_parent' => $postId,
-                            ]);
-                        }
-                    }
+        // A URL or media-library selection alone must never move an attachment.
+        foreach ($gallery as $item) {
+            if (! is_array($item) || ! is_numeric($item['uploadId'] ?? null)) {
+                continue;
+            }
+            $attachmentId = (int) $item['uploadId'];
+            $attachment = get_post($attachmentId);
+            if ($attachment instanceof WP_Post && $attachment->post_type === 'attachment'
+                && (int) $attachment->post_parent === 0 && (int) $attachment->post_author === get_current_user_id()
+                && current_user_can('edit_post', $attachmentId)
+                && get_post_meta($attachmentId, '_doip_pending_upload', true) === '1'
+                && wp_get_attachment_url($attachmentId) === ($item['src'] ?? '')) {
+                if (wp_update_post(['ID' => $attachmentId, 'post_parent' => $postId])) {
+                    delete_post_meta($attachmentId, '_doip_pending_upload');
                 }
             }
         }
-
-        if (in_array($format, ['video', 'audio', 'card'], true)) {
-            $parsed = Embed::parse($format, $embed);
-            if ($parsed === null) {
-                // No usable media URL — degrade to a plain text moment so the
-                // card doesn't render an empty media slot.
-                $format = 'text';
-                update_post_meta($postId, Moment::META_FORMAT, 'text');
-            } else {
-                $metaKey = match ($format) {
-                    'video' => Moment::META_VIDEO,
-                    'audio' => Moment::META_AUDIO,
-                    default => Moment::META_CARD,
-                };
-                update_post_meta($postId, $metaKey, $parsed);
-            }
-        }
-
-        if ($location !== '') {
-            update_post_meta($postId, Moment::META_LOCATION, sanitize_text_field($location));
-        }
-
-        if ($topic !== '') {
-            $term = get_term_by('slug', $topic, MomentTopic::SLUG);
-            if ($term instanceof WP_Term) {
-                wp_set_object_terms($postId, [$term->term_id], MomentTopic::SLUG, false);
-            }
-        }
-
+        $allowed = Options::termIds('moment');
         wp_send_json_success([
             'id'   => $postId,
+            'inFeed' => $allowed === [] || ($term instanceof WP_Term && in_array($term->term_id, $allowed, true)),
+            'topic' => $term instanceof WP_Term ? $term->slug : '',
             'html' => self::renderCard($postId),
         ]);
     }

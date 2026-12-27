@@ -10,13 +10,14 @@ get_header();
 $listType = Options::get('post.list_type', 'card');
 $listType = in_array($listType, ['card', 'grid', 'normal'], true) ? $listType : 'card';
 
-$cats = get_categories(['hide_empty' => false, 'number' => 8]);
+$categoryIds = Options::termIds('post');
+$cats = get_categories(['hide_empty' => false, 'include' => $categoryIds, 'number' => $categoryIds === [] ? 8 : 0]);
 $currentCat = get_queried_object();
 ?>
-<section class="doip-stream">
+<section class="doip-stream" x-data="postFeed" data-pagination="<?php echo esc_attr((string) Options::get('post.pagination', 'loadmore')); ?>">
     <div class="doip-card">
         <header class="doip-stream__tabs" role="tablist">
-            <a class="doip-tab" aria-selected="false" href="<?php echo esc_url(get_post_type_archive_link('post') ?: home_url('/')); ?>">
+            <a class="doip-tab" aria-selected="false" href="<?php echo esc_url(\Doip\Theme\Support\ArticleArchive::url()); ?>">
                 <?php esc_html_e('全部', 'doip'); ?>
             </a>
             <?php foreach ($cats as $cat) :
@@ -55,6 +56,8 @@ $currentCat = get_queried_object();
             </div>
         <?php } ?>
     </div>
+    <button x-cloak x-show="next" type="button" class="doip-btn doip-btn--ghost" @click="more" :disabled="busy" data-post-more x-text="busy ? '加载中…' : '加载更多'"></button>
+    <p role="status" x-cloak x-show="error" x-text="error"></p>
 </section>
 <?php
 get_footer();

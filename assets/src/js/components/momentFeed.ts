@@ -16,12 +16,15 @@ interface MomentFeedState {
   error: string;
   listEl: HTMLElement | null;
   init(): void;
+  destroy(): void;
   switchTopic(slug: string, button: HTMLButtonElement): Promise<void>;
   loadMore(): Promise<void>;
   prepend(html: string): void;
 }
 
 export function createMomentFeed(): MomentFeedState {
+  let observer: IntersectionObserver | undefined;
+  let created: ((event: Event) => void) | undefined;
   return {
     topic: '',
     page: 1,
@@ -35,16 +38,16 @@ export function createMomentFeed(): MomentFeedState {
       this.hasMore = root.dataset.hasMore !== '0';
       this.listEl = root.querySelector<HTMLElement>('[data-feed]');
 
-      document.addEventListener('doip:moment-created', (event: Event) => {
-        const detail = (event as CustomEvent<{ html: string }>).detail;
-        if (detail?.html) {
+      created = (event: Event) => {
+        const detail = (event as CustomEvent<{ html: string; topic: string; inFeed: boolean }>).detail;
+        if (detail?.html && detail.inFeed && (!this.topic || this.topic === detail.topic)) {
           this.prepend(detail.html);
         }
-      });
-
-      const sentinel = document.querySelector<HTMLElement>('[data-feed-sentinel]');
+      };
+      document.addEventListener('doip:moment-created', created);
+      const sentinel = root.querySelector<HTMLElement>('[data-feed-sentinel]');
       if (sentinel) {
-        const io = new IntersectionObserver(
+        observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
               if (entry.isIntersecting && this.hasMore && !this.loading) {
@@ -54,20 +57,19 @@ export function createMomentFeed(): MomentFeedState {
           },
           { rootMargin: '200px' },
         );
-        io.observe(sentinel);
+        observer.observe(sentinel);
       }
+    },
+
+    destroy(): void {
+      if (created) document.removeEventListener('doip:moment-created', created);
+      observer?.disconnect();
+      this.listEl = null;
     },
 
     async switchTopic(slug: string, button: HTMLButtonElement): Promise<void> {
       if (this.loading || this.topic === slug) return;
-      this.topic = slug;
-      this.page = 1;
-      this.hasMore = true;
-
-      const siblings = button.parentElement?.querySelectorAll<HTMLButtonElement>('.doip-tab') ?? [];
-      siblings.forEach((b) => b.setAttribute('aria-selected', 'false'));
-      button.setAttribute('aria-selected', 'true');
-
+      this.error = '';
       this.loading = true;
       try {
         const resp = await ajax<ListResponse>('doip_moment_list', {
@@ -75,6 +77,10 @@ export function createMomentFeed(): MomentFeedState {
           page: 1,
         });
         if (this.listEl) {
+          this.topic = slug;
+          this.page = 1;
+          const siblings = button.parentElement?.querySelectorAll<HTMLButtonElement>('.doip-tab') ?? [];
+          siblings.forEach((b) => b.setAttribute('aria-selected', String(b === button)));
           // HTML sourced server-side and escaped with wp_kses_post; safe to
           // write to innerHTML without additional sanitisation.
           this.listEl.innerHTML =
@@ -91,7 +97,8 @@ export function createMomentFeed(): MomentFeedState {
     },
 
     async loadMore(): Promise<void> {
-      if (this.loading || !this.hasMore) return;
+      if (this.loading || !this.hasMore || !this.listEl) return;
+      this.error = '';
       this.loading = true;
       try {
         const nextPage = this.page + 1;

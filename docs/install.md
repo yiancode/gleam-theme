@@ -2,11 +2,13 @@
 
 面向已有 WordPress 的站长。主题声明的最低环境是 WordPress 6.4、PHP 8.1。请使用仍在维护的 PHP 分支，启用 mbstring 和图片处理扩展。
 
+RC4 的本地回归环境为 WordPress 6.4 和 7.2、PHP 8.3.38、SQLite 3.2.1 集成插件、本机 Chrome。浏览器检查使用模拟视口，其他 PHP 版本和 MySQL 需单独验证。
+
 RC2 已在 MySQL 8.4 上交叉验证 WordPress 6.4、7.2 与 PHP 8.1.34、8.3.38、8.4.29。RC3 更新分发信息、第三方声明与构建检查，沿用 RC2 的主题功能。测试范围包括安装或升级、图文写入、并发点赞和备份恢复。页面布局在 WordPress 7.2 与 PHP 8.3.38 下通过 Chrome 模拟视口检查。
 
 旧站请先阅读 [升级与恢复](upgrade.md)，用测试副本试装。
 
-1. 内测期间从邀请渠道获取 `gleam-0.5.0-rc.3.zip`。公开后从 [Gleam Releases](https://github.com/yiancode/gleam-theme/releases) 获取同版本的安装包。不要上传带 source 的压缩包或 GitHub 自动生成的源码。对照 SHA256SUMS 核验。
+1. 从 [Gleam Releases](https://github.com/yiancode/gleam-theme/releases) 选择已经发布的版本，下载与版本号一致的主题 ZIP。当前公开测试版可直接下载 [gleam-0.5.0-rc.3.zip](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.3/gleam-0.5.0-rc.3.zip)。RC4 对应 `gleam-0.5.0-rc.4.zip`，请以发布页实际可见的附件为准。不要上传名称带 source 的压缩包或 GitHub 自动生成的源码。对照同一版本的 SHA256SUMS 核验。
 2. 打开「外观 → 主题 → 添加新主题 → 上传主题」，选 ZIP，安装并启用。目录名保持 `gleam`。不需要在服务器安装开发工具。
 3. 在「设置 → 阅读」核对是否显示最新文章。若使用静态首页，先在测试站确认现有设计。在「拾光设置 → 外观」选择动态流或文章流。
 4. 在「常规」设置昵称、站长 ID 和头像。默认按管理邮箱寻找用户，不启用外部头像。封面在「顶部」设置。
@@ -16,7 +18,7 @@ RC2 已在 MySQL 8.4 上交叉验证 WordPress 6.4、7.2 与 PHP 8.1.34、8.3.38
 
 ## 获取对应源码
 
-安装包与 `gleam-0.5.0-rc.3-source.zip` 配套。请从同一发布页或提供安装包的测试渠道获取源码、锁文件、构建说明与 SHA256SUMS。在存放两份 ZIP 的目录运行 `shasum -a 256 -c SHA256SUMS`，两项都应返回 OK。源码包中的 CONTRIBUTING.md 记录构建步骤。
+例如，RC4 安装包与 `gleam-0.5.0-rc.4-source.zip` 配套。请从同一发布页获取源码、锁文件、构建说明与 SHA256SUMS。在存放两份 ZIP 的目录运行 `shasum -a 256 -c SHA256SUMS`，两项都应返回 OK。源码包中的 CONTRIBUTING.md 记录构建步骤。
 
 ## 常见问题
 
