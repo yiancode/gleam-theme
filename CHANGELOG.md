@@ -2,17 +2,22 @@
 
 All notable changes to Gleam (拾光) are documented here.
 
-## [0.5.0-rc.4] — 候选版
+## [0.5.0-rc.4] — 2026-12-27
+
+[预发布说明](https://github.com/yiancode/gleam-theme/releases/tag/v0.5.0-rc.4) · [安装与验证范围](docs/install.md)
 
 - Pix 迁移保留正文。修复图文链接、反斜杠、媒体切换、旧附件归属及动态位置显示。
 - 统一评论分页、回复和消息定位。发言入口尊重 WordPress 登录要求和文章评论状态。
 - 修复文章列表回跳、普通链接导航、默认话题、筛选重试与局部刷新后的重复事件。
 - 接通菜单、分类与话题筛选、分页、列表截断、铃铛和通知开关。增加发布限制校验与 Server 酱密钥移除。
-- 提升标签明暗对比度。修订安装与迁移说明，补充候选版回归测试。
+- WebKit 快速切页或局部导航脚本加载中断时，普通链接仍可打开文章。
+- 改善手机横屏输入和深色模式下的媒体库显示。组图支持滑动切换、缩放和拖动，关闭后回到原图位置。
+- 从消息打开评论时自动收起弹窗。同步动态卡片与评论区的已审核评论总数，局部切页后更新分享标题和预览信息。
+- 返回列表时恢复阅读位置、已加载的内容和话题筛选。提升标签明暗对比度，补充移动端自动化回归测试。
 
 ## [0.5.0-rc.3] — 2026-12-27
 
-- 公开发行预留地址统一为 yiancode/gleam-theme。安装目录保持 gleam，内测包仍由邀请渠道提供。
+- 公开仓库地址统一为 `yiancode/gleam-theme`，WordPress 安装目录保持 `gleam`。
 - 补充 Vite 预加载代码的许可，按实际打包版本更正焦点管理组件的署名。构建时核对模块、许可、仓库链接及源码包内容。
 - 沿用 RC2 的功能与数据结构。升级前请备份并阅读 docs/upgrade.md。
 
@@ -206,7 +211,9 @@ Gleam 首版。从零重写 Pix 主题的功能对等实现，对外品牌启用
 
 ### 鸣谢
 
-- [Pix](http://www.pixit.cn) by Fuzzz — 视觉与交互启发
+以下为 0.1.0 的历史记录。当前发行包的组件及许可见[第三方声明](THIRD_PARTY_NOTICES.md)。
+
+- [Pix](https://pixit.cn/202) by Fuzzz — 视觉与交互启发
 - [Underscores](https://underscores.me/) — WP 主题结构参考
 - [Remix Icon](https://remixicon.com/) — 开源图标
 - [APlayer](https://github.com/DIYgod/APlayer) + [MetingJS](https://github.com/metowolf/MetingJS) — 音乐播放器

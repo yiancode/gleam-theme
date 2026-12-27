@@ -6,7 +6,7 @@
 
 RC4 是预发布版，建议先在测试站试用。已有站点请先[备份并确认可恢复](docs/upgrade.md)。本次更新改善了手机横屏写作、组图浏览、评论计数和返回列表时的阅读位置。
 
-[安装步骤](#从这里开始) · [常见问题](docs/install.md#常见问题) · [升级与恢复](docs/upgrade.md) · [隐私说明](docs/privacy.md) · [更新记录](CHANGELOG.md)
+[安装指南](docs/install.md) · [RC4 验证范围](docs/install.md#rc4-验证范围) · [常见问题](docs/install.md#常见问题) · [升级与恢复](docs/upgrade.md) · [隐私说明](docs/privacy.md) · [更新记录](CHANGELOG.md)
 
 ![拾光首页](screenshot.png)
 
@@ -15,12 +15,12 @@ RC4 是预发布版，建议先在测试站试用。已有站点请先[备份并
 ## 从这里开始
 
 1. 下载 [gleam-0.5.0-rc.4.zip](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.4/gleam-0.5.0-rc.4.zip)，保留 ZIP 原样。请勿上传开发源码或 GitHub 自动生成的 Source code。
-2. 在 WordPress 的「外观 → 主题 → 添加新主题 → 上传主题」选择安装包并启用。最低环境为 WordPress 6.4、PHP 8.1，建议使用仍在维护的 PHP 版本。
+2. 在 WordPress 的「外观 → 主题 → 添加新主题 → 上传主题」选择安装包并启用。最低要求为 WordPress 6.4 和 PHP 8.1，需启用 mbstring。建议使用仍在维护的 PHP 版本。
 3. 在「拾光设置 → 常规」填写站点资料，创建或选择文章列表页。用有发布权限的账号登录前台，发出第一条公开动态。
 
 遇到问题时，请在[反馈](https://github.com/yiancode/gleam-theme/issues/new/choose)中写明 WordPress、PHP 和浏览器版本，以及复现步骤。涉及安全或隐私的问题请[私下报告](https://github.com/yiancode/gleam-theme/security/advisories/new)。
 
-RC4 的[完整源码](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.4/gleam-0.5.0-rc.4-source.zip)与[校验清单](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.4/SHA256SUMS)可单独下载。将安装包、源码包和校验清单放在同一目录，运行 `shasum -a 256 -c SHA256SUMS` 核对两个 ZIP。
+RC4 的[完整源码](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.4/gleam-0.5.0-rc.4-source.zip)与[校验清单](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.4/SHA256SUMS)可单独下载。将安装包、源码包和校验清单放在同一目录，运行 `shasum -a 256 -c SHA256SUMS` 核对两个 ZIP。只下载了安装包时，可[单独校验安装包](docs/install.md#校验安装包与源码)。
 
 ## 两种写作节奏
 
