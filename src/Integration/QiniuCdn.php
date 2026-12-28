@@ -8,13 +8,16 @@ use Doip\Theme\Support\Options;
 
 final class QiniuCdn
 {
+    private function __construct(
+        private readonly string $domain,
+        private readonly string $originPattern,
+        private readonly string $basePath
+    ) {
+    }
+
     public static function register(): void
     {
-        if (! Options::get('advanced.qiniu_enabled', false)) {
-            return;
-        }
-        $domain = self::normalize((string) Options::get('advanced.qiniu_domain', ''));
-        if ($domain === '') {
+        if (self::configured() === null) {
             return;
         }
 
@@ -30,26 +33,20 @@ final class QiniuCdn
      */
     public static function rewriteUploadDir(array $uploads): array
     {
-        $domain = self::normalize((string) Options::get('advanced.qiniu_domain', ''));
-        if ($domain === '') {
-            return $uploads;
-        }
-        if (isset($uploads['baseurl']) && is_string($uploads['baseurl'])) {
-            $uploads['baseurl'] = self::swapHost($uploads['baseurl'], $domain);
-        }
-        if (isset($uploads['url']) && is_string($uploads['url'])) {
-            $uploads['url'] = self::swapHost($uploads['url'], $domain);
+        $cdn = self::configured();
+        if ($cdn !== null) {
+            foreach (['baseurl', 'url'] as $key) {
+                if (isset($uploads[$key]) && is_string($uploads[$key])) {
+                    $uploads[$key] = $cdn->replaceOrigin($uploads[$key]);
+                }
+            }
         }
         return $uploads;
     }
 
     public static function rewriteAttachmentUrl(string $url): string
     {
-        $domain = self::normalize((string) Options::get('advanced.qiniu_domain', ''));
-        if ($domain === '') {
-            return $url;
-        }
-        return self::swapHost($url, $domain);
+        return self::configured()?->replaceOrigin($url) ?? $url;
     }
 
     /**
@@ -61,13 +58,13 @@ final class QiniuCdn
         if (! is_array($sources)) {
             return $sources;
         }
-        $domain = self::normalize((string) Options::get('advanced.qiniu_domain', ''));
-        if ($domain === '') {
+        $cdn = self::configured();
+        if ($cdn === null) {
             return $sources;
         }
         foreach ($sources as $key => $source) {
             if (isset($source['url']) && is_string($source['url'])) {
-                $sources[$key]['url'] = self::swapHost($source['url'], $domain);
+                $sources[$key]['url'] = $cdn->replaceOrigin($source['url']);
             }
         }
         return $sources;
@@ -75,49 +72,83 @@ final class QiniuCdn
 
     public static function rewriteContentUrls(string $html): string
     {
-        $domain = self::normalize((string) Options::get('advanced.qiniu_domain', ''));
-        if ($domain === '') {
+        $cdn = self::configured();
+        if ($cdn === null) {
             return $html;
         }
-        $origin = (string) Options::get('advanced.qiniu_origin', '');
-        if ($origin === '') {
-            $origin = (string) home_url();
-        }
-        $originHost = self::hostOnly($origin);
-        if ($originHost === '') {
-            return $html;
-        }
-        $pattern = '#https?://' . preg_quote($originHost, '#') . '(/wp-content/uploads/[^"\'\s<>]+)#i';
-        return (string) preg_replace_callback($pattern, static function (array $match) use ($domain): string {
-            return $domain . $match[1];
-        }, $html);
+
+        // Consume entire URLs so that a redirect's query cannot be rewritten as a separate image.
+        return preg_replace_callback(
+            '~(?<![\w.+:/-])(?:https?:)?//[^\s"\'<>]+~i',
+            static fn (array $match): string => $cdn->replaceOrigin($match[0], true),
+            $html
+        ) ?? $html;
     }
 
-    private static function swapHost(string $url, string $domain): string
+    private function replaceOrigin(string $url, bool $inContent = false): string
     {
-        $parts = wp_parse_url($url);
-        if (! is_array($parts) || ! isset($parts['path'])) {
+        // WordPress can feed the filtered upload directory back into the attachment and srcset hooks.
+        if (str_starts_with($url, $this->domain . '/') || preg_match($this->originPattern, $url, $match) !== 1) {
             return $url;
         }
-        $path = (string) $parts['path'];
-        $query = isset($parts['query']) && is_string($parts['query']) ? '?' . $parts['query'] : '';
-        return rtrim($domain, '/') . $path . $query;
+
+        // Keep the original path, encoded query and fragment byte for byte.
+        $suffix = substr($url, strlen($match[0]));
+        $prefix = $this->basePath . ($inContent ? '/wp-content/uploads/' : '/');
+        return str_starts_with($suffix, $prefix) ? $this->domain . $suffix : $url;
     }
 
-    private static function normalize(string $domain): string
+    private static function configured(): ?self
     {
-        if ($domain === '') {
+        if (! Options::get('advanced.qiniu_enabled', false)) {
+            return null;
+        }
+        $domain = self::normalize((string) Options::get('advanced.qiniu_domain', ''));
+        $source = trim((string) Options::get('advanced.qiniu_origin', ''));
+        $home = (string) home_url();
+        $origin = self::normalize($source === '' ? $home : $source);
+        if ($domain === '' || $origin === '') {
+            return null;
+        }
+
+        $parts = wp_parse_url($origin);
+        if (! is_array($parts) || ! isset($parts['host'])) {
+            return null;
+        }
+        $host = preg_quote($parts['host'], '~');
+        $site = wp_parse_url($home);
+        $path = $parts['path'] ?? $site['path'] ?? '';
+        $port = $parts['port'] ?? null;
+        if ($port === null && ! str_contains($source, '://') && strcasecmp($parts['host'], $site['host'] ?? '') === 0) {
+            // A bare name for this site inherits its nonstandard port, never another site's.
+            $port = $site['port'] ?? null;
+        }
+
+        // Accept HTTP links saved before an HTTPS migration, with their respective default ports.
+        $defaultPort = strcasecmp($parts['scheme'] ?? '', 'http') === 0 ? 80 : 443;
+        if ($port === null || $port === $defaultPort) {
+            $authority = '(?:https://' . $host . '(?::443)?|http://' . $host . '(?::80)?|//' . $host . ')';
+        } else {
+            $authority = '(?:https?:)?//' . $host . ':' . $port;
+        }
+        return new self($domain, '~\A' . $authority . '(?=/)~i', rtrim((string) $path, '/'));
+    }
+
+    private static function normalize(string $base): string
+    {
+        $base = trim($base);
+        if ($base === '' || preg_match('~[\s"\'<>\\\\?#@]~', $base)) {
             return '';
         }
-        if (! preg_match('#^https?://#i', $domain)) {
-            $domain = 'https://' . $domain;
+        if (str_starts_with($base, '//')) {
+            $base = 'https:' . $base;
+        } elseif (! str_contains($base, '://')) {
+            $base = 'https://' . $base;
         }
-        return rtrim($domain, '/');
-    }
-
-    private static function hostOnly(string $url): string
-    {
-        $host = wp_parse_url($url, PHP_URL_HOST);
-        return is_string($host) ? $host : '';
+        if (! preg_match('~^https?://(?:\[[^]]+\]|[^:/]+)(?::[1-9][0-9]*)?(?:/|$)~i', $base)
+            || filter_var($base, FILTER_VALIDATE_URL) === false) {
+            return '';
+        }
+        return rtrim($base, '/');
     }
 }
