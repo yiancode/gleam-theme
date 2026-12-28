@@ -2,7 +2,7 @@
 
 一个给独立创作者的 WordPress 主题。手机上随手发一条图文动态，回到书桌写成长文。两种内容都留在自己的网站里。
 
-**Gleam 0.5.0**　·　[版本与下载](https://github.com/yiancode/gleam-theme/releases)　·　[更新记录](CHANGELOG.md)
+**[下载 WordPress 主题安装包（v0.5.0）](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0/gleam-0.5.0.zip)**　·　[正式版说明](https://github.com/yiancode/gleam-theme/releases/tag/v0.5.0)　·　[所有版本](https://github.com/yiancode/gleam-theme/releases)
 
 建议先在测试站试用。已有站点请先[备份并确认可恢复](docs/upgrade.md)。这个版本修复了七牛 CDN 在子目录站点、裸域名和非默认端口下的图片地址改写，并保留查询参数与链接片段。
 
@@ -14,13 +14,13 @@
 
 ## 从这里开始
 
-1. 选择与版本对应的安装包 `gleam-0.5.0.zip`，保留 ZIP 原样。请勿上传开发源码或 GitHub 自动生成的 Source code。
+1. 下载 [gleam-0.5.0.zip](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0/gleam-0.5.0.zip)，保留 ZIP 原样。请勿上传开发源码或 GitHub 自动生成的 Source code。
 2. 在 WordPress 的「外观 → 主题 → 添加新主题 → 上传主题」选择安装包并启用。最低要求为 WordPress 6.4 和 PHP 8.1，需启用 mbstring。建议使用仍在维护的 PHP 版本。
 3. 在「拾光设置 → 常规」填写站点资料，创建或选择文章列表页。用有发布权限的账号登录前台，发出第一条公开动态。
 
 遇到问题时，请在[反馈](https://github.com/yiancode/gleam-theme/issues/new/choose)中写明 WordPress、PHP 和浏览器版本，以及复现步骤。涉及安全或隐私的问题请[私下报告](https://github.com/yiancode/gleam-theme/security/advisories/new)。
 
-完整源码包 `gleam-0.5.0-source.zip` 和 `SHA256SUMS` 与安装包配套。将三份文件放在同一目录，运行 `shasum -a 256 -c SHA256SUMS`，也可以[单独校验安装包](docs/install.md#校验安装包与源码)。
+[完整源码包](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0/gleam-0.5.0-source.zip) 和 [SHA256SUMS](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0/SHA256SUMS) 可单独下载。将三份文件放在同一目录，运行 `shasum -a 256 -c SHA256SUMS`，也可以[单独校验安装包](docs/install.md#校验安装包与源码)。
 
 ## 两种写作节奏
 
