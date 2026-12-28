@@ -92,12 +92,13 @@ function isNonceExpired(response: Response, parsed: AjaxResponse<unknown> | null
   return response.status === 403 && parsed !== null && !parsed.success && parsed.data?.code === 'nonce_expired';
 }
 
-async function refreshNonces(): Promise<boolean> {
+async function refreshNonces(signal?: AbortSignal): Promise<boolean> {
   const body = new FormData();
   body.append('action', NONCE_REFRESH_ACTION);
   try {
     const response = await fetch(runtime.ajaxUrl, {
       method: 'POST',
+      signal,
       body,
       credentials: 'same-origin',
     });
@@ -120,7 +121,7 @@ async function refreshNonces(): Promise<boolean> {
   }
 }
 
-export async function ajax<T>(action: string, payload: Record<string, unknown> = {}, retried = false): Promise<T> {
+export async function ajax<T>(action: string, payload: Record<string, unknown> = {}, signal?: AbortSignal, retried = false): Promise<T> {
   const body = new FormData();
   body.append('action', action);
   body.append('_doip_nonce', nonceFor(action));
@@ -156,13 +157,14 @@ export async function ajax<T>(action: string, payload: Record<string, unknown> =
 
   const response = await fetch(runtime.ajaxUrl, {
     method: 'POST',
+    signal,
     body,
     credentials: 'same-origin',
   });
 
   const parsed = await readAjax<T>(response);
-  if (isNonceExpired(response, parsed) && !retried && (await refreshNonces())) {
-    return ajax<T>(action, payload, true);
+  if (isNonceExpired(response, parsed) && !retried && !signal?.aborted && (await refreshNonces(signal))) {
+    return ajax<T>(action, payload, signal, true);
   }
   if (!response.ok || parsed === null) {
     throw new Error(messageFrom(parsed, response.status));

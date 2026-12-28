@@ -15,7 +15,8 @@ if (! is_int($postId)) {
 use Doip\Theme\Support\View;
 
 if (post_password_required($postId)) {
-    echo get_the_password_form($postId);
+    // A locked item still occupies one position in the paginated feed.
+    printf('<div data-pid="%d">%s</div>', $postId, get_the_password_form($postId));
     return;
 }
 

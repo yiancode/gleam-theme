@@ -1,10 +1,10 @@
 # 安装拾光
 
-**0.5.0 主题安装包**　`gleam-0.5.0.zip` · [版本与下载](https://github.com/yiancode/gleam-theme/releases)
+**0.5.1 主题安装包**　`gleam-0.5.1.zip` · [版本与下载](https://github.com/yiancode/gleam-theme/releases)
 
 建议先在测试站试用。已有站点请先阅读[升级与恢复](upgrade.md)，在副本上确认备份可恢复。最低要求为 WordPress 6.4、PHP 8.1 和 mbstring。请使用仍在维护的 PHP 版本，并启用图片处理扩展。
 
-请使用同一版本的安装包和校验清单。公开版本以仓库的发布记录为准。
+本文按 0.5.1 的文件名举例。请使用同一版本的安装包和校验清单，公开版本以仓库的发布记录为准。
 
 ## 安装和首次设置
 
@@ -18,9 +18,9 @@
 
 ## 校验安装包与源码
 
-只安装主题时，可用 `shasum -a 256 gleam-0.5.0.zip` 计算安装包的 SHA-256，与同一版本的 `SHA256SUMS` 中对应文件名的值比对。
+只安装主题时，可用 `shasum -a 256 gleam-0.5.1.zip` 计算安装包的 SHA-256，与同一版本的 `SHA256SUMS` 中对应文件名的值比对。
 
-需要源码时，选择 `gleam-0.5.0-source.zip`。将两个 ZIP 和校验清单放在同一目录，运行 `shasum -a 256 -c SHA256SUMS`，两项都应返回 `OK`。若校验失败，请停止安装并从同一发布页重新下载。源码包内的 `CONTRIBUTING.md` 说明了如何使用锁文件构建主题。
+需要源码时，选择 `gleam-0.5.1-source.zip`。将两个 ZIP 和校验清单放在同一目录，运行 `shasum -a 256 -c SHA256SUMS`，两项都应返回 `OK`。若校验失败，请停止安装并从同一发布页重新下载。源码包内的 `CONTRIBUTING.md` 说明了如何使用锁文件构建主题。
 
 ## 验证范围
 

@@ -37,5 +37,8 @@ if ($result['posts'] !== []) {
         <?php } ?>
     </div>
     <p role="status" x-cloak x-show="error" x-text="error"></p>
+    <button x-cloak x-show="hasMore && !topicError" type="button" class="doip-btn doip-btn--ghost"
+        @click="loadMore" :disabled="loading" data-moment-more
+        x-text="loading ? '加载中…' : (error ? '重试加载' : '加载更多')"></button>
     <div data-feed-sentinel aria-hidden="true"></div>
 </section>

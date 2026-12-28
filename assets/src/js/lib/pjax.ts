@@ -139,13 +139,45 @@ export function syncShareMetadata(incoming: Document): void {
   }
 }
 
-function readingPosition() {
+function momentCards(stream: HTMLElement | null) {
+  return stream?.querySelectorAll<HTMLElement>('[data-feed] > [data-pid]') ?? [];
+}
+
+export function readingPosition() {
   const stream = document.querySelector<HTMLElement>('#doip-content .doip-stream');
+  const y = window.scrollY;
+  let anchor: { id: string; top: number } | undefined;
+  if (y > 0) {
+    // Prefer the card near the top of the reading area, below the fixed header.
+    const line = window.innerHeight / 3;
+    for (const card of momentCards(stream)) {
+      const { top, bottom } = card.getBoundingClientRect();
+      if (bottom <= line || !card.dataset.pid) continue;
+      if (top < window.innerHeight) anchor = { id: card.dataset.pid, top };
+      break;
+    }
+  }
   return {
-    y: window.scrollY,
+    y,
+    anchor,
     pages: Number(stream?.dataset.feedPages ?? 1),
     topic: stream?.dataset.feedTopic ?? '',
   };
+}
+
+export function restoreReadingPosition(saved: ReturnType<typeof readingPosition>): void {
+  const stream = document.querySelector<HTMLElement>('#doip-content .doip-stream');
+  let top = saved.y;
+  if (saved.topic !== (stream?.dataset.feedTopic ?? '')) {
+    top = 0;
+  } else if (saved.anchor) {
+    for (const card of momentCards(stream)) {
+      if (card.dataset.pid !== saved.anchor.id) continue;
+      top = window.scrollY + card.getBoundingClientRect().top - saved.anchor.top;
+      break;
+    }
+  }
+  window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'instant' });
 }
 
 function swapContent(nextContent: HTMLElement, title: string): void {
@@ -177,10 +209,13 @@ export function initPjax(): PjaxController {
   let inflight: AbortController | null = null;
   let sequence = 0;
   let current = 0;
+  let restoring = false;
   const positions = new Map<number, ReturnType<typeof readingPosition>>();
   const previousMode = history.scrollRestoration;
   history.replaceState({ ...history.state, doipPjax: true, entry: current, url: location.href }, '', location.href);
   function remember(): void {
+    // A subsequent Back/Forward must not save an incompletely rebuilt list.
+    if (restoring) return;
     positions.set(current, readingPosition());
     if (positions.size > 100) positions.delete(positions.keys().next().value!);
   }
@@ -236,6 +271,7 @@ export function initPjax(): PjaxController {
         current = entry;
       }
       const saved = positions.get(current);
+      restoring = Boolean(saved);
       swapContent(content, title);
       if (saved && (saved.pages > 1 || saved.topic)) {
         const pending: Promise<void>[] = [];
@@ -247,7 +283,8 @@ export function initPjax(): PjaxController {
       // Allow Alpine to unlock the inbox and finish its DOM updates first.
       requestAnimationFrame(() => {
         if (controller.signal.aborted || !content.isConnected) return;
-        if (saved) window.scrollTo({top: saved.y, left: 0, behavior: 'instant'});
+        restoring = false;
+        if (saved) restoreReadingPosition(saved);
         else restoreScrollAndFocus(finalUrl);
       });
     } catch (err) {

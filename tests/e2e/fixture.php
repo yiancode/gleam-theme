@@ -91,5 +91,19 @@ $child = $insert($parent, '已审核的二级评论');
 $insert($child, '三级评论');
 $insert($parent, '未审核回复', 0);
 $insert(0, '另一顶级评论');
+// Optional, isolated feed suite. Normal publishing and visual fixtures stay small.
+if (getenv('DOIP_FEED_FIXTURE') === '1') {
+    $settings = get_option('doip_settings');
+    $settings['moment']['page_size'] = 4;
+    update_option('doip_settings', $settings);
+    for ($n = 1; $n <= 24; $n++) {
+        $body = sprintf('feed-%02d ', $n) . str_repeat('动态分页与返回。', 10);
+        $id = gleam_fixture_post('moment', 'feed-' . $n, $body, [
+            'post_date' => '2024-03-01 10:00:00',
+            'post_password' => $n === 12 ? 'sample-only' : '',
+        ]);
+        wp_set_object_terms($id, [$n % 2 === 0 ? 'daily' : 'featured'], 'moment_topic');
+    }
+}
 flush_rewrite_rules(false);
 echo "Fixture ready.\n";

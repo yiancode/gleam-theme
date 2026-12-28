@@ -123,8 +123,8 @@ final class Pin
         $base = [
             'post_type'           => Moment::SLUG,
             'post_status'         => 'publish',
-            'orderby'             => 'date',
-            'order'               => 'DESC',
+            // Same-second posts must keep their order across page boundaries.
+            'orderby'             => ['date' => 'DESC', 'ID' => 'DESC'],
             'ignore_sticky_posts' => true,
             'no_found_rows'       => true,
         ];
