@@ -1,14 +1,14 @@
 # 安装拾光
 
-**[下载 WordPress 主题安装包 gleam-0.5.0-rc.4.zip](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.4/gleam-0.5.0-rc.4.zip)** · [RC4 预发布说明](https://github.com/yiancode/gleam-theme/releases/tag/v0.5.0-rc.4) · [所有版本](https://github.com/yiancode/gleam-theme/releases)
+**0.5.0 主题安装包**　`gleam-0.5.0.zip` · [版本与下载](https://github.com/yiancode/gleam-theme/releases)
 
-RC4 是预发布版，建议先在测试站试用。已有站点请先阅读[升级与恢复](upgrade.md)，在副本上确认备份可恢复。最低要求为 WordPress 6.4、PHP 8.1 和 mbstring。请使用仍在维护的 PHP 版本，并启用图片处理扩展。
+建议先在测试站试用。已有站点请先阅读[升级与恢复](upgrade.md)，在副本上确认备份可恢复。最低要求为 WordPress 6.4、PHP 8.1 和 mbstring。请使用仍在维护的 PHP 版本，并启用图片处理扩展。
 
-RC4 压缩包内的文档保留打包时的内容。如其中的下载说明指向旧版，请以本页和上方预发布说明为准。
+请使用同一版本的安装包和校验清单。公开版本以仓库的发布记录为准。
 
 ## 安装和首次设置
 
-1. 下载上方的安装包，保留 ZIP 原样。带 `-source` 的压缩包和 GitHub 自动生成的 Source code 用于开发，不能直接作为主题上传。可按下方的[校验步骤](#校验安装包与源码)核对文件。
+1. 选择上方列出的安装包，保留 ZIP 原样。带 `-source` 的压缩包和 GitHub 自动生成的 Source code 用于开发，不能直接作为主题上传。可按下方的[校验步骤](#校验安装包与源码)核对文件。
 2. 打开「外观 → 主题 → 添加新主题 → 上传主题」，选择安装包，安装并启用。主题目录名为 `gleam`，服务器无需安装开发工具。
 3. 在「设置 → 阅读」核对是否显示最新文章。若使用静态首页，先在测试站确认现有设计。在「拾光设置 → 外观」选择动态流或文章流。
 4. 在「拾光设置 → 常规」设置昵称、站长用户 ID 和头像。ID 为 0 时按站点管理邮箱查找用户，默认不请求外部头像。封面在「顶部」设置。
@@ -18,16 +18,15 @@ RC4 压缩包内的文档保留打包时的内容。如其中的下载说明指�
 
 ## 校验安装包与源码
 
-只安装主题时，可用 `shasum -a 256 gleam-0.5.0-rc.4.zip` 计算安装包的 SHA-256，与同一版本的 [SHA256SUMS](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.4/SHA256SUMS) 中对应文件名的值比对。
+只安装主题时，可用 `shasum -a 256 gleam-0.5.0.zip` 计算安装包的 SHA-256，与同一版本的 `SHA256SUMS` 中对应文件名的值比对。
 
-需要源码时，下载 [gleam-0.5.0-rc.4-source.zip](https://github.com/yiancode/gleam-theme/releases/download/v0.5.0-rc.4/gleam-0.5.0-rc.4-source.zip)。将两个 ZIP 和校验清单放在同一目录，运行 `shasum -a 256 -c SHA256SUMS`，两项都应返回 `OK`。若校验失败，请停止安装并从同一发布页重新下载。源码包内的 `CONTRIBUTING.md` 说明了如何使用锁文件构建主题。
+需要源码时，选择 `gleam-0.5.0-source.zip`。将两个 ZIP 和校验清单放在同一目录，运行 `shasum -a 256 -c SHA256SUMS`，两项都应返回 `OK`。若校验失败，请停止安装并从同一发布页重新下载。源码包内的 `CONTRIBUTING.md` 说明了如何使用锁文件构建主题。
 
-## RC4 验证范围
+## 验证范围
 
-- **移动端修复后**　在 WordPress 7.2、PHP 8.3.38、SQLite 隔离站完成 Chromium 和 WebKit 自动化回归，另做了五种屏幕宽度的布局检查。
-- **真机复验**　覆盖 iPhone 15 的 Safari 和 Galaxy S23 FE 的 Chrome，检查了横屏输入、消息定位、列表返回、评论计数、组图浏览和深色模式下的媒体库显示。Safari 分享面板核对了标题，未实际发送。
-- **测试限制**　真机环境限制了媒体库附件查询。从搜索、选图到预览的完整流程只在本地 Chromium 和 WebKit 的浅色、深色模式下通过。测试未接入真实第三方通知服务。
-- **移动端修复前**　在 MySQL 8.4.13 上交叉验证了 WordPress 6.4、7.2 与 PHP 8.1 至 8.5 的安装和升级，共 20 组。修复后未重跑全部组合。WordPress 6.4 搭配 PHP 8.4 或 8.5 时观察到核心代码弃用提示。
+- **七牛 CDN**　回归测试覆盖子目录、源站域名、端口、路径编码、重复过滤、站外链接和关闭加速时的行为。验证使用模拟地址，没有连接真实七牛服务。
+- **RC4 兼容性记录**　RC4 安装包在 MySQL 8.4.13 上覆盖了 WordPress 6.4、7.2 与 PHP 8.1 至 8.5 的新装和升级。WordPress 6.4 搭配 PHP 8.4 或 8.5 时观察到核心弃用提示。
+- **RC4 真机记录**　iPhone 15 的 Safari 和 Galaxy S23 FE 的 Chrome 已完成模拟媒体库搜索、单图选择、预览、试发、刷新和大图返回。未验证手机相册上传或真实第三方通知。
 
 ## 常见问题
 

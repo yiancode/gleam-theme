@@ -2,6 +2,12 @@
 
 All notable changes to Gleam (拾光) are documented here.
 
+## [0.5.0]
+
+- 统一七牛 CDN 对正文、上传目录、附件和响应式图片的源站判断。修复子目录、裸域名及非默认端口下的地址改写。
+- 保留图片路径、查询参数及片段，避免重复添加 CDN 前缀或改写站外地址。新增 26 项回归测试。
+- 从 RC4 升级无需数据库迁移。请参阅[升级与恢复](docs/upgrade.md)。
+
 ## [0.5.0-rc.4] — 2026-12-27
 
 [预发布说明](https://github.com/yiancode/gleam-theme/releases/tag/v0.5.0-rc.4) · [安装与验证范围](docs/install.md)

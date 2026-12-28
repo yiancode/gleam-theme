@@ -6,4 +6,4 @@
 2. 请提供受影响版本、WordPress 和 PHP 版本、复现所需用户角色、实际影响、最少复现步骤和已知缓解方式。只使用经授权的测试环境和虚构数据。
 3. 请勿提交口令、Cookie、登录链接、数据库、完整日志、设置备份或第三方密钥。若凭据已经公开，应尽快撤销并替换。
 
-当前优先处理[最新预发布版](https://github.com/yiancode/gleam-theme/releases)的问题。涉及隐私或数据损失时，维护者会核查受影响版本，必要时暂停分发，提供缓解、修复和恢复说明。请在测试站先核对[升级与恢复](docs/upgrade.md)及[外部服务说明](docs/privacy.md)。
+当前优先处理[最新发布版本](https://github.com/yiancode/gleam-theme/releases)的问题。涉及隐私或数据损失时，维护者会核查受影响版本，必要时暂停分发，提供缓解、修复和恢复说明。请在测试站先核对[升级与恢复](docs/upgrade.md)及[外部服务说明](docs/privacy.md)。
