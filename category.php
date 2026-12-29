@@ -11,7 +11,13 @@ $listType = Options::get('post.list_type', 'card');
 $listType = in_array($listType, ['card', 'grid', 'normal'], true) ? $listType : 'card';
 
 $categoryIds = Options::termIds('post');
-$cats = get_categories(['hide_empty' => false, 'include' => $categoryIds, 'number' => $categoryIds === [] ? 8 : 0]);
+$cats = get_categories([
+    'hide_empty' => $categoryIds === [],
+    'include'    => $categoryIds,
+    'orderby'    => $categoryIds !== [] ? 'include' : 'count',
+    'order'      => $categoryIds !== [] ? 'ASC' : 'DESC',
+    'number'     => $categoryIds === [] ? 8 : 0,
+]);
 $currentCat = get_queried_object();
 ?>
 <section class="doip-stream" x-data="postFeed" data-pagination="<?php echo esc_attr((string) Options::get('post.pagination', 'loadmore')); ?>">

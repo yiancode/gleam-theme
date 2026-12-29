@@ -6,7 +6,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-define('DOIP_THEME_VERSION', '0.5.1');
+define('DOIP_THEME_VERSION', '0.5.2');
 define('DOIP_THEME_DIR', __DIR__);
 define('DOIP_THEME_URI', get_template_directory_uri());
 define('DOIP_THEME_MIN_PHP', '8.1.0');

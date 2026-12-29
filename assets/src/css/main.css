@@ -918,7 +918,7 @@
         }
     }
 
-    /* ---- content tabs (首页 / 主题 / 文章) ---- */
+    /* ---- content tabs (首页 / 动态 / 文章) ---- */
 
     .doip-content-tabs {
         display: inline-flex;
@@ -976,6 +976,8 @@
     .doip-tab {
         display: inline-flex;
         align-items: center;
+        flex-shrink: 0;
+        white-space: nowrap;
         padding: 5px 10px;
         margin: 0 4px;
         border-radius: 5px;

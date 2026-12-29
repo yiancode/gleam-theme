@@ -19,10 +19,13 @@ $archiveLink = get_post_type_archive_link(Moment::SLUG);
 $defaultAll = is_string($archiveLink) && $archiveLink !== '' ? $archiveLink : (string) home_url('/');
 $allUrl = (isset($all_url) && is_string($all_url) && $all_url !== '') ? $all_url : $defaultAll;
 
+$topicIds = \Doip\Theme\Support\Options::termIds('moment');
 $terms = get_terms([
     'taxonomy'   => MomentTopic::SLUG,
-    'include'    => \Doip\Theme\Support\Options::termIds('moment'),
+    'include'    => $topicIds,
     'hide_empty' => false,
+    'orderby'    => $topicIds !== [] ? 'include' : 'count',
+    'order'      => $topicIds !== [] ? 'ASC' : 'DESC',
 ]);
 
 $allActive = $currentTopic === '';
