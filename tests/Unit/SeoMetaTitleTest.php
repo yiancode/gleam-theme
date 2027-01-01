@@ -49,6 +49,14 @@ final class SeoMetaTitleTest extends TestCase
         self::assertArrayNotHasKey('site', $out);
     }
 
+    public function testFilterSkipsSiteWhenFrontPageTaglinePresent(): void
+    {
+        Functions\when('get_bloginfo')->justReturn('Example Blog');
+        $out = SeoMeta::filterTitle(['title' => 'Example Blog', 'tagline' => 'Notes']);
+        self::assertArrayNotHasKey('site', $out);
+        self::assertSame('Notes', $out['tagline']);
+    }
+
     public function testFilterRobotsAllowsTheSiteAndAiCrawlers(): void
     {
         $robots = SeoMeta::filterRobots(
@@ -57,7 +65,22 @@ final class SeoMetaTitleTest extends TestCase
         );
 
         self::assertStringContainsString("User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\nAllow: /\n\nSitemap: https://doip.test/wp-sitemap.xml", $robots);
-        foreach (['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended'] as $crawler) {
+        foreach ([
+            'GPTBot',
+            'OAI-SearchBot',
+            'ChatGPT-User',
+            'ClaudeBot',
+            'Claude-SearchBot',
+            'Claude-User',
+            'PerplexityBot',
+            'Perplexity-User',
+            'Google-Extended',
+            'Applebot-Extended',
+            'Amazonbot',
+            'meta-externalagent',
+            'DuckAssistBot',
+            'CCBot',
+        ] as $crawler) {
             self::assertStringContainsString("User-agent: {$crawler}\nAllow: /", $robots);
         }
         self::assertStringContainsString('Sitemap: https://doip.test/wp-sitemap.xml', $robots);
@@ -70,28 +93,81 @@ final class SeoMetaTitleTest extends TestCase
         self::assertSame($original, SeoMeta::filterRobots($original, '0'));
     }
 
-    public function testStructuredDataUsesDynamicSiteMetadata(): void
+    public function testStructuredDataBuildsBlogGraphOnHome(): void
     {
         Functions\when('is_front_page')->justReturn(true);
         Functions\when('is_home')->justReturn(false);
+        Functions\when('is_singular')->justReturn(false);
         Functions\when('home_url')->justReturn('https://example.test/');
         Functions\when('trailingslashit')->alias(static fn (string $value): string => rtrim($value, '/') . '/');
+        Functions\when('wp_get_document_title')->justReturn('Example Blog - Tagline');
         Functions\when('get_bloginfo')->alias(static fn (string $show = ''): string => $show === 'name' ? 'Example Blog' : 'Fallback tagline');
         Functions\when('get_option')->justReturn(['general' => ['seo_description' => "Line one\nLine two。"]]);
 
         $graph = SeoMeta::structuredData();
 
-        self::assertCount(4, $graph);
+        self::assertCount(3, $graph);
         self::assertSame('Organization', $graph[0]['@type']);
         self::assertSame('Example Blog', $graph[0]['name']);
         self::assertSame('Line one Line two。', $graph[0]['description']);
         self::assertSame('WebSite', $graph[1]['@type']);
-        self::assertSame(['Blog', 'BlogPosting'], $graph[2]['@type']);
-        self::assertSame('FAQPage', $graph[3]['@type']);
-        self::assertSame(
-            'Example Blog：Line one Line two。本站发布公开的文章与动态内容。',
-            $graph[3]['mainEntity'][0]['acceptedAnswer']['text']
-        );
+        self::assertSame('Blog', $graph[2]['@type']);
+        self::assertSame('Example Blog - Tagline', $graph[2]['name']);
+    }
+
+    public function testStructuredDataBuildsBlogPostingOnSingular(): void
+    {
+        $post = new WP_Post();
+        $post->ID = 7;
+        $post->post_author = 3;
+
+        Functions\when('is_front_page')->justReturn(false);
+        Functions\when('is_home')->justReturn(false);
+        Functions\when('is_singular')->justReturn(true);
+        Functions\when('home_url')->justReturn('https://example.test/');
+        Functions\when('get_permalink')->justReturn('https://example.test/posts/7/');
+        Functions\when('trailingslashit')->alias(static fn (string $value): string => rtrim($value, '/') . '/');
+        Functions\when('get_bloginfo')->alias(static fn (string $show = ''): string => $show === 'name' ? 'Example Blog' : '');
+        Functions\when('get_option')->justReturn([]);
+        Functions\when('get_the_excerpt')->justReturn('Post summary');
+        Functions\when('wp_trim_words')->alias(static fn (string $text): string => $text);
+        Functions\when('get_the_title')->justReturn("Post\nTitle");
+        Functions\when('wp_strip_all_tags')->alias(static fn (string $text): string => strip_tags($text));
+        Functions\when('get_queried_object')->justReturn($post);
+        Functions\when('get_the_date')->justReturn('2026-12-28T10:00:00+08:00');
+        Functions\when('get_the_modified_date')->justReturn('2026-12-29T10:00:00+08:00');
+        Functions\when('get_the_author_meta')->justReturn('Author Name');
+        Functions\when('get_the_ID')->justReturn(7);
+        Functions\when('get_the_post_thumbnail_url')->justReturn('https://example.test/cover.jpg');
+
+        $graph = SeoMeta::structuredData();
+
+        self::assertCount(3, $graph);
+        self::assertSame('BlogPosting', $graph[2]['@type']);
+        self::assertSame('Post Title', $graph[2]['headline']);
+        self::assertSame('2026-12-28T10:00:00+08:00', $graph[2]['datePublished']);
+        self::assertSame('2026-12-29T10:00:00+08:00', $graph[2]['dateModified']);
+        self::assertSame(['@type' => 'Person', 'name' => 'Author Name'], $graph[2]['author']);
+        self::assertSame('https://example.test/cover.jpg', $graph[2]['image']);
+    }
+
+    public function testSamplePageNoindexAndSitemapExclusion(): void
+    {
+        $sample = new WP_Post();
+        $sample->ID = 2;
+
+        Functions\when('is_page')->alias(static fn (string $slug): bool => $slug === 'sample-page');
+        Functions\when('get_page_by_path')->alias(static fn (string $path): ?WP_Post => $path === 'sample-page' ? $sample : null);
+
+        $robots = SeoMeta::filterWpRobots(['index' => true, 'max-image-preview' => 'large']);
+        self::assertTrue($robots['noindex']);
+        self::assertArrayNotHasKey('index', $robots);
+
+        $pageArgs = SeoMeta::excludeSamplePageFromSitemap(['post__not_in' => [9]], 'page');
+        self::assertSame([9, 2], $pageArgs['post__not_in']);
+
+        $postArgs = SeoMeta::excludeSamplePageFromSitemap(['post__not_in' => [9]], 'post');
+        self::assertSame([9], $postArgs['post__not_in']);
     }
 
     public function testBuildLlmsTxtNormalizesMultilineTitlesAndUsesSiteInfo(): void

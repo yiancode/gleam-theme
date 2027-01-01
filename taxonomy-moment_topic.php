@@ -12,6 +12,7 @@ $currentTerm = get_queried_object();
 $currentSlug = $currentTerm instanceof WP_Term ? (string) $currentTerm->slug : '';
 ?>
 <section class="doip-stream">
+    <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;"><?php echo esc_html($currentTerm instanceof WP_Term ? $currentTerm->name : __('话题', 'doip')); ?></h1>
     <?php
     View::part('parts/moment-tabs', [
         'tab_mode'      => 'link',

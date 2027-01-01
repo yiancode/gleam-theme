@@ -2,7 +2,7 @@
     "name": "gleam/theme",
     "type": "wordpress-theme",
     "description": "Gleam (拾光) — a friend-circle timeline + blog WordPress theme.",
-    "version": "0.5.3",
+    "version": "0.5.4",
     "license": "GPL-2.0-or-later",
     "require": {
         "php": ">=8.1",

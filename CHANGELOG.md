@@ -2,6 +2,12 @@
 
 All notable changes to Gleam (拾光) are documented here.
 
+## [0.5.4]
+
+- 完善 Schema.org JSON-LD：文章与动态详情页输出完整的 `BlogPosting`（含标题、发布/修改时间、作者与封面图），首页与归档页分别输出 `Blog` 与 `CollectionPage`。
+- 补齐其余 AI 爬虫 `robots.txt` 规则（新增 `Claude-SearchBot`、`Claude-User`、`Perplexity-User`、`Applebot-Extended`、`Amazonbot`、`meta-externalagent`、`DuckAssistBot`、`CCBot`），修复首页 `<title>` 在带副标题时重复拼接站名，并自动将 WordPress 默认 `sample-page` 标记为 `noindex` 且排除出站点地图。
+- 补全单条动态、动态归档、分类、话题及独立列表页的 `<h1>` / `<h2>` 语义标题层级。从 0.5.3 升级无需迁移数据库，详见[升级与恢复](docs/upgrade.md)。
+
 ## [0.5.3]
 
 - 补齐 GEO / SEO 基础设施：输出 `<meta name="description">`、非详情页 `<link rel="canonical">`，以及包含 `Organization`、`WebSite`、`Blog` / `BlogPosting` 与 `FAQPage` 的动态 Schema.org JSON-LD。

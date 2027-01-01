@@ -46,5 +46,6 @@ if (! class_exists('WP_Post')) {
     class WP_Post
     {
         public int $ID = 0;
+        public int|string $post_author = 0;
     }
 }

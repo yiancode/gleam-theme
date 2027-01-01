@@ -21,6 +21,7 @@ $cats = get_categories([
 $currentCat = get_queried_object();
 ?>
 <section class="doip-stream" x-data="postFeed" data-pagination="<?php echo esc_attr((string) Options::get('post.pagination', 'loadmore')); ?>">
+    <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;"><?php echo esc_html($currentCat instanceof WP_Term ? $currentCat->name : __('分类', 'doip')); ?></h1>
     <div class="doip-card">
         <header class="doip-stream__tabs" role="tablist">
             <a class="doip-tab" aria-selected="false" href="<?php echo esc_url(\Doip\Theme\Support\ArticleArchive::url()); ?>">

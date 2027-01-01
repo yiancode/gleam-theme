@@ -6,6 +6,7 @@ namespace Doip\Theme\Integration;
 
 use Doip\Theme\PostType\Moment;
 use Doip\Theme\Support\Options;
+use WP_Post;
 
 final class SeoMeta
 {
@@ -15,8 +16,16 @@ final class SeoMeta
         'OAI-SearchBot',
         'ChatGPT-User',
         'ClaudeBot',
+        'Claude-SearchBot',
+        'Claude-User',
         'PerplexityBot',
+        'Perplexity-User',
         'Google-Extended',
+        'Applebot-Extended',
+        'Amazonbot',
+        'meta-externalagent',
+        'DuckAssistBot',
+        'CCBot',
     ];
 
     public static function register(): void
@@ -25,6 +34,8 @@ final class SeoMeta
         add_action('wp_head', [self::class, 'renderStructuredData'], 6);
         add_filter('document_title_parts', [self::class, 'filterTitle']);
         add_filter('robots_txt', [self::class, 'filterRobots'], 10, 2);
+        add_filter('wp_robots', [self::class, 'filterWpRobots']);
+        add_filter('wp_sitemaps_posts_query_args', [self::class, 'excludeSamplePageFromSitemap'], 10, 2);
         add_action('template_redirect', [self::class, 'renderLlmsTxt'], 0);
     }
 
@@ -35,7 +46,9 @@ final class SeoMeta
     public static function filterTitle(array $parts): array
     {
         $siteName = (string) get_bloginfo('name');
-        if ($siteName !== '' && ! isset($parts['site'])) {
+        // Front page titles already contain the site name plus tagline, and WordPress
+        // intentionally omits the separate site part there. Appending it duplicates the name.
+        if ($siteName !== '' && ! isset($parts['site']) && ! isset($parts['tagline'])) {
             $parts['site'] = $siteName;
         }
         return $parts;
@@ -116,64 +129,126 @@ final class SeoMeta
         $siteName = self::siteName();
         $baseUrl = (string) home_url('/');
         $description = self::siteDescription();
+        $organizationId = trailingslashit($baseUrl) . '#organization';
+        $websiteId = trailingslashit($baseUrl) . '#website';
 
         $organization = [
             '@type' => 'Organization',
-            '@id'   => trailingslashit($baseUrl) . '#organization',
+            '@id'   => $organizationId,
             'name'  => $siteName,
             'url'   => $baseUrl,
         ];
         $website = [
             '@type'     => 'WebSite',
-            '@id'       => trailingslashit($baseUrl) . '#website',
+            '@id'       => $websiteId,
             'name'      => $siteName,
             'url'       => $baseUrl,
-            'publisher' => ['@id' => trailingslashit($baseUrl) . '#organization'],
+            'publisher' => ['@id' => $organizationId],
         ];
-        $blog = [
-            '@type'     => ['Blog', 'BlogPosting'],
-            '@id'       => $url . '#blog',
-            'name'      => $siteName,
-            'url'       => $baseUrl,
-            'publisher' => ['@id' => trailingslashit($baseUrl) . '#organization'],
-        ];
-
         if ($description !== '') {
             $organization['description'] = $description;
             $website['description'] = $description;
-            $blog['description'] = $description;
         }
 
-        $faqAnswer = $description !== ''
-            ? sprintf(
-                /* translators: 1: site name, 2: site description */
-                __('%1$s：%2$s。本站发布公开的文章与动态内容。', 'doip'),
-                $siteName,
-                (string) preg_replace('/[。.]+$/u', '', $description)
-            )
-            : sprintf(
-                /* translators: %s: site name */
-                __('%s 发布公开的文章与动态内容。', 'doip'),
-                $siteName
-            );
+        $graph = [$organization, $website];
+        $currentDescription = self::currentDescription();
 
-        return [
-            $organization,
-            $website,
-            $blog,
-            [
-                '@type'      => 'FAQPage',
-                '@id'        => $url . '#faq',
-                'mainEntity' => [[
-                    '@type'          => 'Question',
-                    'name'           => __('这个网站分享什么内容？', 'doip'),
-                    'acceptedAnswer' => [
-                        '@type' => 'Answer',
-                        'text'  => $faqAnswer,
-                    ],
-                ]],
-            ],
+        if (is_singular() && ! is_front_page()) {
+            $headline = trim((string) preg_replace('/\s+/u', ' ', wp_strip_all_tags((string) get_the_title())));
+            if ($headline === '') {
+                $headline = $siteName;
+            }
+            $article = [
+                '@type'            => 'BlogPosting',
+                '@id'              => $url . '#article',
+                'headline'         => $headline,
+                'url'              => $url,
+                'mainEntityOfPage' => $url,
+                'isPartOf'         => ['@id' => $websiteId],
+                'publisher'        => ['@id' => $organizationId],
+            ];
+            if ($currentDescription !== '') {
+                $article['description'] = $currentDescription;
+            }
+            $post = get_queried_object();
+            if ($post instanceof WP_Post) {
+                $published = get_the_date('c', $post);
+                $modified = get_the_modified_date('c', $post);
+                if (is_string($published) && $published !== '') {
+                    $article['datePublished'] = $published;
+                }
+                if (is_string($modified) && $modified !== '') {
+                    $article['dateModified'] = $modified;
+                }
+                $authorName = get_the_author_meta('display_name', (int) $post->post_author);
+                if (is_string($authorName) && trim($authorName) !== '') {
+                    $article['author'] = [
+                        '@type' => 'Person',
+                        'name'  => trim($authorName),
+                    ];
+                }
+            }
+            $image = self::currentImage();
+            if ($image !== '') {
+                $article['image'] = $image;
+            }
+            $graph[] = $article;
+            return $graph;
+        }
+
+        $pageName = trim(wp_get_document_title());
+        if ($pageName === '') {
+            $pageName = $siteName;
+        }
+        $webpage = [
+            '@type'     => (is_front_page() || is_home()) ? 'Blog' : 'CollectionPage',
+            '@id'       => $url . '#webpage',
+            'name'      => $pageName,
+            'url'       => $url,
+            'isPartOf'  => ['@id' => $websiteId],
+            'publisher' => ['@id' => $organizationId],
         ];
+        if ($currentDescription !== '') {
+            $webpage['description'] = $currentDescription;
+        }
+        $graph[] = $webpage;
+
+        return $graph;
+    }
+
+    /**
+     * @param array<string, bool|string> $robots
+     * @return array<string, bool|string>
+     */
+    public static function filterWpRobots(array $robots): array
+    {
+        if (is_page('sample-page')) {
+            $robots['noindex'] = true;
+            unset($robots['index']);
+        }
+        return $robots;
+    }
+
+    /**
+     * @param array<string, mixed> $args
+     * @return array<string, mixed>
+     */
+    public static function excludeSamplePageFromSitemap(array $args, string $postType): array
+    {
+        if ($postType !== 'page') {
+            return $args;
+        }
+        $sample = get_page_by_path('sample-page');
+        if (! $sample instanceof WP_Post) {
+            return $args;
+        }
+        $excluded = [];
+        if (isset($args['post__not_in']) && is_array($args['post__not_in'])) {
+            $excluded = array_map('intval', $args['post__not_in']);
+        }
+        $excluded[] = (int) $sample->ID;
+        $args['post__not_in'] = array_values(array_unique($excluded));
+        return $args;
     }
 
     public static function filterRobots(string $output, bool|int|string $public): string

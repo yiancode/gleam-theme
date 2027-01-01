@@ -23,9 +23,10 @@ $siteName = trim((string) get_bloginfo('name'));
 $streamHeading = $siteName !== ''
     ? sprintf(/* translators: %s: site name */ __('%s文章', 'doip'), $siteName)
     : __('文章', 'doip');
+$streamHeadingTag = (is_front_page() || is_home()) ? 'h2' : 'h1';
 ?>
 <section class="doip-stream" x-data="postFeed" data-pagination="<?php echo esc_attr((string) Options::get('post.pagination', 'loadmore')); ?>">
-    <h2 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;"><?php echo esc_html($streamHeading); ?></h2>
+    <<?php echo $streamHeadingTag; ?> style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;"><?php echo esc_html($streamHeading); ?></<?php echo $streamHeadingTag; ?>>
     <header class="doip-stream__tabs" role="tablist">
             <a
                 class="doip-tab"
