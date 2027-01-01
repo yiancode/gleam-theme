@@ -1,6 +1,6 @@
 {
     "name": "gleam-theme",
-    "version": "0.5.2",
+    "version": "0.5.3",
     "private": true,
     "type": "module",
     "description": "Gleam (拾光) — a friend-circle timeline + blog WordPress theme.",

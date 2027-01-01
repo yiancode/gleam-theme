@@ -10,6 +10,10 @@ use Doip\Theme\Support\View;
 
 $per = max(1, (int) Options::get('moment.page_size', 10));
 $result = Pin::moments(1, $per, '');
+$siteName = trim((string) get_bloginfo('name'));
+$streamHeading = $siteName !== ''
+    ? sprintf(/* translators: %s: site name */ __('%s动态', 'doip'), $siteName)
+    : __('动态', 'doip');
 ?>
 <section
     class="doip-stream"
@@ -18,6 +22,7 @@ $result = Pin::moments(1, $per, '');
     data-taxonomy="<?php echo esc_attr(MomentTopic::SLUG); ?>"
     data-has-more="<?php echo $result['hasMore'] ? '1' : '0'; ?>"
 >
+    <h2 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;"><?php echo esc_html($streamHeading); ?></h2>
     <?php View::part('parts/moment-tabs', ['tab_mode' => 'button']); ?>
 
     <div class="doip-stream__list" data-feed>

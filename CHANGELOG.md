@@ -2,6 +2,12 @@
 
 All notable changes to Gleam (拾光) are documented here.
 
+## [0.5.3]
+
+- 补齐 GEO / SEO 基础设施：输出 `<meta name="description">`、非详情页 `<link rel="canonical">`，以及包含 `Organization`、`WebSite`、`Blog` / `BlogPosting` 与 `FAQPage` 的动态 Schema.org JSON-LD。
+- 新增 `robots.txt` AI 爬虫规则（`GPTBot`、`OAI-SearchBot`、`ChatGPT-User`、`ClaudeBot`、`PerplexityBot`、`Google-Extended`）与 `/llms.txt` 公开内容摘要接口，并在站点设置为不鼓励搜索引擎索引时保持原样不强行放行。
+- 优化首页标题层级：首页横幅站名使用 `<h1>`，动态流与文章流补充视觉隐藏 `<h2>`。从 0.5.2 升级无需迁移数据库，详见[升级与恢复](docs/upgrade.md)。
+
 ## [0.5.2]
 
 - 修复动态与文章顶部标签栏（`.doip-tab`）在标签较多时被横向压扁换行的排版缺陷，改为单行不挤压横向滑动。

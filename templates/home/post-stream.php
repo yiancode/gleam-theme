@@ -19,8 +19,13 @@ $cats = get_categories([
 ]);
 $paged = max(1, (int) get_query_var('paged'), (int) get_query_var('page'), (int) get_query_var('gleam_page'));
 $currentCat = (string) get_query_var('category_name');
+$siteName = trim((string) get_bloginfo('name'));
+$streamHeading = $siteName !== ''
+    ? sprintf(/* translators: %s: site name */ __('%s文章', 'doip'), $siteName)
+    : __('文章', 'doip');
 ?>
 <section class="doip-stream" x-data="postFeed" data-pagination="<?php echo esc_attr((string) Options::get('post.pagination', 'loadmore')); ?>">
+    <h2 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;"><?php echo esc_html($streamHeading); ?></h2>
     <header class="doip-stream__tabs" role="tablist">
             <a
                 class="doip-tab"

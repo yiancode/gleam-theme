@@ -40,6 +40,7 @@ if (! is_string($des) || $des === '') {
 }
 
 $avatar = Avatar::siteOwnerUrl();
+$heroNameTag = (is_front_page() || is_home()) && ! is_singular() ? 'h1' : 'div';
 ?>
 <div class="doip-hero">
     <?php if ($bannerUrl !== '') : ?>
@@ -53,7 +54,11 @@ $avatar = Avatar::siteOwnerUrl();
     <?php endif; ?>
     <div class="doip-hero__info">
         <div class="doip-hero__copy">
-            <div class="doip-hero__name"><?php echo esc_html($display); ?></div>
+            <?php if ($heroNameTag === 'h1') : ?>
+                <h1 class="doip-hero__name"><?php echo esc_html($display); ?></h1>
+            <?php else : ?>
+                <div class="doip-hero__name"><?php echo esc_html($display); ?></div>
+            <?php endif; ?>
             <?php if ($des !== '') : ?>
                 <div class="doip-hero__des"><?php echo esc_html($des); ?></div>
             <?php endif; ?>
